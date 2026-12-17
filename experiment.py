@@ -163,6 +163,11 @@ def emit(**msg):
 def run(config):
     db=Memory(config["db"])
     task,mode=config["task"],config["mode"]
+    if task=="blind100":
+        import blind_capture
+        result=blind_capture.run(db,config,emit)
+        emit(phase="done",**result)
+        return
     if task=="motion":
         import free_read
         data=free_read.record(config,emit)

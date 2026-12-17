@@ -20,6 +20,7 @@ import geometry
 import motion
 from storage import Archive
 from memory import Memory,encode
+import blind
 
 ROOT=Path(__file__).resolve().parent
 
@@ -41,6 +42,8 @@ class Service:
             return self.archive.demo
         if action=="study":
             return json.loads((ROOT/"results.json").read_text("utf8"))
+        if action=="blind":
+            return blind.summary(self.store,p.get("uid"))
         if action=="optics":
             import optics
             return optics.demo()
@@ -104,6 +107,10 @@ class Service:
                 self.store.forget(p["id"])
                 self.archive.sync()
                 return {}
+            if action=="erase_blind":
+                blind.erase(self.store,p["uid"])
+                self.archive.sync()
+                return {}
             if action=="sync":
                 return self.archive.sync()
             if action=="clear_note":
@@ -111,7 +118,9 @@ class Service:
                 return {}
             if action=="start":
                 config={k:p.get(k) for k in ("task","mode","selected","device","probe","rating","energy","facial")}
-                if config["task"]=="motion":
+                if config["task"]==blind.TASK:
+                    config=dict(task=blind.TASK,mode="test",device=config["device"],rating=None)
+                elif config["task"]=="motion":
                     if config["mode"] not in ("zero","train","infer") or p.get("seconds") not in (15,30,60,90):
                         raise ValueError("Invalid reading settings.")
                     if config["mode"]=="infer" and self.store.motion_state()["training"]<motion.MIN_TEXTS:
@@ -129,6 +138,9 @@ class Service:
                 if config["rating"] is not None and config["rating"] not in range(1,6):
                     raise ValueError("Choose a valid rating or skip.")
                 config["db"]=str(self.store.path)
+                if config["task"]==blind.TASK:
+                    config["optics"]=False
+                    config["uid"]=blind.prepare(self.store,p.get("uid"),p.get("new") is True)
                 self.job={"active":True,"phase":"opening","percent":0}
                 threading.Thread(target=self.worker,args=(config,),daemon=True).start()
                 return self.job
@@ -155,7 +167,9 @@ class Service:
         except Exception as exc:
             outcome={"phase":"error","error":str(exc)}
         finally:
-            if outcome["phase"]=="done":
+            if config["task"]==blind.TASK:
+                outcome["blind"]=True
+            if outcome["phase"]=="done" or config["task"]==blind.TASK:
                 self.archive.sync()
             self.job={"active":False,**outcome}
             self.last_seen=time.monotonic()
@@ -185,6 +199,7 @@ class Handler(BaseHTTPRequestHandler):
         paths={"/":("index.html","text/html"),"/ui.js":("ui.js","text/javascript"),
                "/motion.js":("motion.js","text/javascript"),
                "/optics.js":("optics.js","text/javascript"),
+               "/blind.js":("blind.js","text/javascript"),
                "/review.html":("review.html","text/html"),
                "/signal.js":("signal.js","text/javascript"),
                "/mesh.js":("mesh.js","text/javascript"),
@@ -289,9 +304,10 @@ def main():
     parser.add_argument("--seed",action="store_true",help="Open the reproducible decoder demo.")
     parser.add_argument("--motion",action="store_true",help="Open the unknown text experiment.")
     parser.add_argument("--bench",action="store_true",help="Open the research benchmark.")
+    parser.add_argument("--blind",action="store_true",help="Open the 100-reading study.")
     parser.add_argument("--data",type=Path,default=ROOT/"local_data")
     args=parser.parse_args()
-    fragment="#bench" if args.bench else "#motion" if args.motion else "#seed" if args.seed else ""
+    fragment="#blind" if args.blind else "#bench" if args.bench else "#motion" if args.motion else "#seed" if args.seed else ""
     lock=None
     if os.name=="nt" and args.postgres and not args.no_open:
         lock=reserve_dashboard(args.data,fragment)

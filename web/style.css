@@ -1,3 +1,12 @@
+.study-rows{margin:21px 0 20px;font-variant-numeric:tabular-nums}
+.study-row{display:grid;grid-template-columns:32px repeat(10,minmax(8px,1fr)) 44px;align-items:center;gap:6px;padding:6px 0;font-size:13px;color:#6a8182}
+.study-row.current{color:#026556}.study-row span{background:#ecf1ef;height:24px;border-radius:5px;text-align:center;line-height:21px;color:#087769;font-size:11px}
+.study-row small{margin:0;text-align:right}.study-row .saved,.study-key span:first-child i{background:#107565}
+.study-row .next,.study-key span:nth-child(2) i{background:#daf7e9;border:2px solid #107565}
+.study-key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#466463}
+.study-key i{display:inline-block;width:12px;height:12px;background:#ecf1ef;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#blindNumber,#blindHistory{width:auto;max-width:100%}
+@media(max-width:600px){.study-row{gap:3px;grid-template-columns:21px repeat(10,1fr) 41px}.study-row span{height:20px;line-height:16px}}
 .mono{font-family:Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
 .axisbar{height:6px;background:#e7eeeb;position:relative;border-radius:3px}.axisbar div{background:#157966;height:100%;border-radius:3px}.axisbar:after{content:"";position:absolute;left:25%;top:-2px;height:10px;border-left:2px solid #db923f}
 .part{border:1px solid #d4e1dc;padding:8px 11px;border-radius:9px}.part small{margin-top:2px}.quote{font:24px/1.4 Georgia,serif;overflow-wrap:anywhere}

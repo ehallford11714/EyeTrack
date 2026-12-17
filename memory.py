@@ -37,6 +37,8 @@ class Memory:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS passages (id TEXT PRIMARY KEY, body TEXT UNIQUE NOT NULL);
             CREATE TABLE IF NOT EXISTS notes (batch TEXT PRIMARY KEY, rating INTEGER, energy INTEGER, probes TEXT);
+            CREATE TABLE IF NOT EXISTS blind_runs (
+                id TEXT PRIMARY KEY, created TEXT NOT NULL, protocol TEXT NOT NULL, plan TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS trials (
                 id INTEGER PRIMARY KEY, happened TEXT NOT NULL, batch TEXT NOT NULL,
                 task TEXT NOT NULL, mode TEXT NOT NULL, label TEXT, signal TEXT,
@@ -246,7 +248,7 @@ class Memory:
     def detail(self,uid):
         with self.db() as db:
             r=db.execute("SELECT * FROM trials WHERE id=?",(int(uid),)).fetchone()
-            if not r or r["task"]=="motion":
+            if not r or r["task"] in ("motion","blind100"):
                 raise ValueError("Trial no longer exists.")
             item=dict(r)
             item["signal"]=codec.visualize(json.loads(r["signal"])) if r["signal"] else None
@@ -270,7 +272,7 @@ class Memory:
 
     def forget(self,uid):
         with self.db() as db:
-            db.execute("DELETE FROM trials WHERE id=?",(int(uid),))
+            db.execute("DELETE FROM trials WHERE id=? AND task!='blind100'",(int(uid),))
             db.execute("DELETE FROM notes WHERE batch NOT IN (SELECT batch FROM trials)")
 
     def clear_note(self,batch):
@@ -325,7 +327,7 @@ class Memory:
                     top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
                     chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
             for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict
-                                   FROM trials WHERE task!='motion' ORDER BY id DESC"""):
+                                   FROM trials WHERE task NOT IN ('motion','blind100') ORDER BY id DESC"""):
                 item=dict(r)
                 v=item.pop("verdict")
                 if v:

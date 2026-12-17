@@ -10,7 +10,11 @@ if not errorlevel 1 goto launch
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
 :launch
-start "" ".venv\Scripts\pythonw.exe" app.py --postgres --motion
+if defined EYETRACK_BLIND (
+  start "" ".venv\Scripts\pythonw.exe" app.py --postgres --blind
+) else (
+  start "" ".venv\Scripts\pythonw.exe" app.py --postgres --motion
+)
 exit /b 0
 :fail
 echo Unable to start EyeTrack. Please check Python 3.12 and the installation messages.

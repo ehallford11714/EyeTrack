@@ -147,6 +147,7 @@ function render(){
  $('place').textContent=title[tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  if(tab==='optics'){stage.innerHTML=optPage();return}
+ if(tab==='blind'){stage.innerHTML=blindPage();return}
  if(tab==='bench'){stage.innerHTML=benchPage();return}
  if(tab==='seed'){seedPage();return}
  if(tab==='motion'){motionPage();return}
@@ -165,6 +166,7 @@ function render(){
 async function switchTab(t){
  tab=t;window.scrollTo(0,0);
  if(t==='optics'&&!opticSample)opticSample=await api('optics');
+ if(t==='blind'){blindStudy=await api('blind');blindIndex=0}
  if(t==='bench'&&!bench)bench=await api('benchmark');
  if(t==='seed'&&!seedDemo)seedDemo=await api('seed');
  if(t==='motion')await loadMotion();
@@ -219,7 +221,13 @@ async function poll(){
  if(job.active){progress(job)}
  else if(busy){
   busy=false;modal.close();
-  if(job.error)dialog('Session ended',`<p>${safe(job.error)}</p>`,btn('Close','close'));
+  if(job.blind){
+   await refresh();await switchTab('blind');
+   const n=blindStudy.n;
+   dialog(job.error?'Camera session ended':n===100?'Study complete':job.finished?'Block complete':'Study paused',
+    `<p>${safe(job.error||'')} ${n} of 100 readings saved. ${n===100?'Your predictions and scores are ready to review.':'Resume from the next unfinished reading when ready.'}</p>`,btn('Close','close','primary'))
+  }
+  else if(job.error)dialog('Session ended',`<p>${safe(job.error)}</p>`,btn('Close','close'));
   else if(job.optical){opticSample=job.optical;await switchTab('optics')}
   else if(job.motion_id){motionId=job.motion_id;await refresh();await switchTab('motion')}
   else if(job.ids){
@@ -239,6 +247,7 @@ async function poll(){
 }
 
 async function action(a,id){
+ if(a.startsWith('blind'))return blindAction(a,id);
  if(a.startsWith('opt'))return optAction(a);
  if(a.startsWith('motion')||a==='revisit')return motionAction(a,id);
  if(a==='synchronize'){await api('sync');await refresh();render();return}

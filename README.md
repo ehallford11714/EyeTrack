@@ -1,5 +1,9 @@
 # EyeTrack
 
+## 100 blind webcam readings
+
+Select **Blind study** in the sidebar for ten resumable blocks of ten readings. Randomized layouts and five matched passage pairs help test whether eye movements distinguish the words. Predictions stay hidden until completion. The results compare predicted wording against two controls and report a separate ten-way recognition score. See [the study protocol](BLIND-STUDY.md) for instructions and scoring.
+
 ## Research review and inference
 
 Open **Benchmark** for the [literature review and reproducible analysis](LITERATURE.md), the 100-field screen and local angular inference. The four-title model scored **82.5% overall** and **91.7% on 70% of recordings** with an uncertainty cutoff. This is an exploratory SB-SAT result. It has no established accuracy for an ordinary webcam or a document outside those four titles. The [printable review](web/review.html) opens offline.
