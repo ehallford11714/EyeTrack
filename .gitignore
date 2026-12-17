@@ -1,0 +1,25 @@
+# Python and local development
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Keep participant recordings, gaze traces and generated reports local.
+runs/
+recordings/
+*.avi
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.csv
+session.json
+summary.json
+report.html

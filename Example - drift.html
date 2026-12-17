@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Lab · Gaze report</title>
+<style>
+:root{--ink:#172e38;--muted:#536975;--border:#d3dfdc;--green:#086956;--mint:#88e7c7;--orange:#b4481e}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.48 "Segoe UI",Arial,sans-serif}
+main{max-width:1240px;margin:auto;padding:26px 36px 40px}header,.row,.ctrl,nav,.mark{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid var(--border)}
+.mark{font-size:18px;font-weight:700;letter-spacing:-.4px}.mark svg{width:35px}
+small,.eyebrow,dt,th{font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
+#source{color:var(--green);background:#dbede5;padding:6px 11px;border-radius:6px;font-weight:650;font-size:13px}
+#source.test{color:#8e4514;background:#ffebcf}
+h1{font:500 clamp(36px,4vw,52px)/1.12 Georgia,serif;letter-spacing:-1.5px;margin:24px 0 8px}
+h2{font-size:20px;letter-spacing:-.45px;margin:0}p{margin:6px 0 0;color:var(--muted)}.lede{font-size:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:23px 0;gap:12px}
+.metrics div,article,aside,section{background:white;border:1px solid var(--border);border-radius:12px}
+.metrics div{padding:16px 20px}dd{margin:4px 0 1px;font-size:30px;letter-spacing:-1px;font-weight:600}
+.metrics span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:18px;align-items:start}
+article{overflow:hidden}.top{padding:16px 19px}.stage{background:#102431;position:relative}
+#plot{display:block;width:100%;aspect-ratio:5/3}nav{gap:4px;background:#edf2ef;border-radius:9px;padding:3px}
+button{background:#fff;color:var(--ink);font:600 13px "Segoe UI",sans-serif;border:1px solid var(--border);border-radius:7px;cursor:pointer;padding:8px 13px}
+button:hover{background:#e3f3ed}button:focus-visible,input:focus-visible{outline:3px solid #559aca}
+nav button{background:transparent;border:none;color:var(--muted)}nav button.on,#play{background:var(--green);color:white}
+.ctrl{padding:15px 18px}input{min-width:50px;flex:1;accent-color:var(--green)}
+#time{font:13px Consolas,monospace}#play{min-width:72px}#caption{font-size:13px;padding:0 19px 15px}
+aside,section{padding:20px}aside h2{margin:5px 0 11px}#state{color:var(--green)}#state.fail{color:var(--orange)}
+ul{margin:6px 0 10px;padding:0 0 0 18px;color:var(--orange);font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ebefed;font-size:14px}
+.item b{white-space:nowrap}#letters{margin:13px 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+#letters button{padding:6px 9px;color:var(--green);background:#e8f5ef;font-size:16px;min-width:32px}
+#letters button.active{background:var(--green);color:white}.notes{font-size:13px}
+section{margin-top:18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+th,td{padding:10px 9px;border-bottom:1px solid #e6ece9}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.active{background:#e6f4ed}
+.scroll{overflow:auto;max-height:380px;margin-top:12px}th{position:sticky;top:0;background:#fff}
+footer{font-size:13px;color:var(--muted);padding:18px 2px}#detail{min-height:44px;font-size:14px}
+@media(max-width:850px){main{padding:18px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+@media(max-width:490px){.metrics div{padding:11px}.metrics dd{font-size:24px}#source{font-size:11px}header{flex-wrap:wrap}.ctrl{gap:6px;padding:12px}nav button{padding:7px 10px}}
+</style></head><body><main>
+<header><div class="mark"><svg viewBox="0 0 40 28" aria-hidden="true"><path fill="none" stroke="#086956" stroke-width="2.8" d="M2 14 Q20 -9 38 14 Q20 37 2 14Z"/><circle cx="20" cy="14" r="6" fill="#086956"/></svg>Reading Lab</div><span id="source"></span></header>
+<h1>Where the eyes paused</h1>
+<p class="lede">Each estimate marks a possible landing position on the displayed text. A fixation cannot establish which letters the reader recognized.</p>
+<dl class="metrics" id="metrics"></dl>
+<div class="grid"><article>
+<div class="top row"><h2 id="mapTitle">Gaze path</h2><nav><button id="scan" class="on">Reading</button><button id="dots">Validation</button></nav></div>
+<div class="stage"><svg id="plot" viewBox="0 0 1200 720" role="img" aria-label="Fixations on text or errors on separate validation targets"></svg></div>
+<div class="ctrl" id="controls"><button id="play">Play</button><input type="range" id="slider" min="0" step="1" aria-label="Reading time"><span id="time"></span><button id="all">All</button></div>
+<p id="caption"></p></article>
+<aside><div class="eyebrow">Signal quality</div><h2 id="state"></h2><div id="checks"></div>
+<p class="notes" id="hint"></p>
+<h2 style="margin-top:22px">Candidate landings</h2><div id="letters"></div>
+<p id="detail" aria-live="polite"></p><p class="notes">Select a position or an event below to replay it. A dash means the model withheld a letter.</p>
+</aside></div>
+<section><div class="row"><h2>Fixation log</h2><small id="duration"></small></div>
+<p>Movement labels describe shifts between stable samples. Timing starts with the passage.</p>
+<div class="scroll"><table><thead><tr><th>Event</th><th>Start</th><th>Held</th><th>Movement</th><th>Δ cells</th><th>Landing</th><th>Line / Col</th><th>Decision</th></tr></thead><tbody id="events"></tbody></table></div>
+</section>
+<footer id="method"></footer>
+</main><script>
+const data={"page": {"width": 1200, "height": 720, "dx": 126, "dy": 168, "lines": ["THE OWL", "FLIES AT", "DUSK"], "cells": [{"id": 0, "row": 0, "col": 0, "letter": "T", "x": 222, "y": 192}, {"id": 1, "row": 0, "col": 1, "letter": "H", "x": 348, "y": 192}, {"id": 2, "row": 0, "col": 2, "letter": "E", "x": 474, "y": 192}, {"id": 3, "row": 0, "col": 4, "letter": "O", "x": 726, "y": 192}, {"id": 4, "row": 0, "col": 5, "letter": "W", "x": 852, "y": 192}, {"id": 5, "row": 0, "col": 6, "letter": "L", "x": 978, "y": 192}, {"id": 6, "row": 1, "col": 0, "letter": "F", "x": 159, "y": 360}, {"id": 7, "row": 1, "col": 1, "letter": "L", "x": 285, "y": 360}, {"id": 8, "row": 1, "col": 2, "letter": "I", "x": 411, "y": 360}, {"id": 9, "row": 1, "col": 3, "letter": "E", "x": 537, "y": 360}, {"id": 10, "row": 1, "col": 4, "letter": "S", "x": 663, "y": 360}, {"id": 11, "row": 1, "col": 6, "letter": "A", "x": 915, "y": 360}, {"id": 12, "row": 1, "col": 7, "letter": "T", "x": 1041, "y": 360}, {"id": 13, "row": 2, "col": 0, "letter": "D", "x": 411, "y": 528}, {"id": 14, "row": 2, "col": 1, "letter": "U", "x": 537, "y": 528}, {"id": 15, "row": 2, "col": 2, "letter": "S", "x": 663, "y": 528}, {"id": 16, "row": 2, "col": 3, "letter": "K", "x": 789, "y": 528}]}, "quality": {"p90_px": [121.10877292036957, 3.5166366558271758], "p90_cells": [0.9611807374632506, 0.020932361046590332], "checks": 8, "cue_hits": 0, "cue_total": 12, "drift_hits": 0, "drift_total": 3, "read_fps": 30.0, "valid_fraction": 0.9753086419753086, "reasons": ["Validation error exceeds half a cell", "Fewer than 80% of prompts landed in the correct cell", "End-of-test drift check missing or failed"], "rejected": {"low_contrast": 2}, "fit_count": 9, "mapping": [[2036.832594114781, -200.82432303782505], [-114.00682472896403, 1401.8585414837326], [-361.43426104091316, -239.91143480371284]], "fixations": 9, "calls": 0, "median_ms": 266.67, "moves": {"start": 1, "forward": 4, "regression": 1, "return": 2, "restart": 1}}, "targets": [{"phase": "check", "trial": 10, "target": null, "x": 220, "y": 200, "n": 11, "predicted_x": 330.5947420584164, "predicted_y": 201.53262048853912, "err_x": 110.59474205841639, "err_y": 1.5326204885391235, "hit": false}, {"phase": "check", "trial": 11, "target": null, "x": 954, "y": 490, "n": 11, "predicted_x": 1074.567593148422, "predicted_y": 487.6401545756295, "err_x": 120.56759314842202, "err_y": -2.359845424370519, "hit": false}, {"phase": "check", "trial": 12, "target": null, "x": 465, "y": 390, "n": 11, "predicted_x": 576.9382627562624, "predicted_y": 394.4160823307366, "err_x": 111.93826275626236, "err_y": 4.416082330736572, "hit": false}, {"phase": "check", "trial": 13, "target": null, "x": 743, "y": 205, "n": 11, "predicted_x": 855.0866747641095, "predicted_y": 205.082517390602, "err_x": 112.08667476410949, "err_y": 0.0825173906019927, "hit": false}, {"phase": "check", "trial": 14, "target": null, "x": 215, "y": 503, "n": 11, "predicted_x": 336.0819063106127, "predicted_y": 506.13115993800886, "err_x": 121.08190631061268, "err_y": 3.1311599380088637, "hit": false}, {"phase": "check", "trial": 15, "target": null, "x": 960, "y": 315, "n": 11, "predicted_x": 1068.1905921533744, "predicted_y": 314.5351241592424, "err_x": 108.19059215337438, "err_y": -0.4648758407575997, "hit": false}, {"phase": "check", "trial": 16, "target": null, "x": 475, "y": 534, "n": 11, "predicted_x": 596.171461676469, "predicted_y": 534.7148264508171, "err_x": 121.171461676469, "err_y": 0.7148264508170996, "hit": false}, {"phase": "check", "trial": 17, "target": null, "x": 731, "y": 357, "n": 11, "predicted_x": 842.617178309379, "predicted_y": 358.4107953653852, "err_x": 111.61717830937903, "err_y": 1.4107953653851837, "hit": false}, {"phase": "cue", "trial": 19, "target": 14, "x": 537, "y": 528, "n": 11, "predicted_x": 657.0169113548922, "predicted_y": 528.8091407983836, "err_x": 120.01691135489216, "err_y": 0.8091407983836234, "hit": false}, {"phase": "cue", "trial": 20, "target": 7, "x": 285, "y": 360, "n": 10, "predicted_x": 397.81719273188696, "predicted_y": 358.9031110510414, "err_x": 112.81719273188696, "err_y": -1.0968889489586218, "hit": false}, {"phase": "cue", "trial": 21, "target": 3, "x": 726, "y": 192, "n": 11, "predicted_x": 836.4997054593515, "predicted_y": 185.18672091029686, "err_x": 110.4997054593515, "err_y": -6.813279089703144, "hit": false}, {"phase": "cue", "trial": 22, "target": 4, "x": 852, "y": 192, "n": 10, "predicted_x": 967.1124674404224, "predicted_y": 194.03717962352158, "err_x": 115.11246744042239, "err_y": 2.037179623521581, "hit": false}, {"phase": "cue", "trial": 23, "target": 11, "x": 915, "y": 360, "n": 11, "predicted_x": 1034.3349181138929, "predicted_y": 361.23652438747513, "err_x": 119.33491811389285, "err_y": 1.2365243874751286, "hit": false}, {"phase": "cue", "trial": 24, "target": 9, "x": 537, "y": 360, "n": 10, "predicted_x": 650.331997022231, "predicted_y": 361.0610762709661, "err_x": 113.33199702223101, "err_y": 1.0610762709661117, "hit": false}, {"phase": "cue", "trial": 25, "target": 1, "x": 348, "y": 192, "n": 11, "predicted_x": 462.6172386477226, "predicted_y": 189.36411706756843, "err_x": 114.61723864772262, "err_y": -2.6358829324315707, "hit": false}, {"phase": "cue", "trial": 26, "target": 0, "x": 222, "y": 192, "n": 10, "predicted_x": 331.7449485216316, "predicted_y": 191.2017054794931, "err_x": 109.74494852163161, "err_y": -0.7982945205068859, "hit": false}, {"phase": "cue", "trial": 27, "target": 2, "x": 474, "y": 192, "n": 11, "predicted_x": 592.9704724837729, "predicted_y": 189.38984319453084, "err_x": 118.97047248377294, "err_y": -2.6101568054691597, "hit": false}, {"phase": "cue", "trial": 28, "target": 6, "x": 159, "y": 360, "n": 10, "predicted_x": 270.9676136922758, "predicted_y": 360.885628154457, "err_x": 111.96761369227579, "err_y": 0.8856281544569811, "hit": false}, {"phase": "cue", "trial": 29, "target": 10, "x": 663, "y": 360, "n": 11, "predicted_x": 782.6624069491507, "predicted_y": 353.36446116247714, "err_x": 119.66240694915075, "err_y": -6.635538837522859, "hit": false}, {"phase": "cue", "trial": 30, "target": 5, "x": 978, "y": 192, "n": 10, "predicted_x": 1088.4317447691142, "predicted_y": 192.9397400965937, "err_x": 110.43174476911418, "err_y": 0.9397400965937095, "hit": false}, {"phase": "drift", "trial": 34, "target": null, "x": 600, "y": 360, "n": 10, "predicted_x": 711.3732661551334, "predicted_y": 360.393312468801, "err_x": 111.37326615513336, "err_y": 0.3933124688010139, "hit": false}, {"phase": "drift", "trial": 35, "target": null, "x": 235, "y": 220, "n": 11, "predicted_x": 348.55056118999926, "predicted_y": 222.43253858403324, "err_x": 113.55056118999926, "err_y": 2.4325385840332387, "hit": false}, {"phase": "drift", "trial": 36, "target": null, "x": 965, "y": 500, "n": 10, "predicted_x": 1083.861077800801, "predicted_y": 497.588052815782, "err_x": 118.86107780080101, "err_y": -2.411947184217979, "hit": false}], "events": [{"run": 0, "start": 38600.0, "end": 38900.0, "duration": 300.0, "count": 10, "x": 461.7265603295276, "y": 190.4872827214587, "mad": [5.221845557797167, 1.1231656538902826], "dx_cells": null, "dy_lines": null, "gap_ms": null, "id": 1, "move": "start", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 0, "start": 38933.3333, "end": 39133.3333, "duration": 200.0, "count": 7, "x": 967.1124674404224, "y": 194.03717962352158, "mad": [0.8906783181951141, 1.004121615189149], "dx_cells": 4.011, "dy_lines": 0.021, "gap_ms": 33.33, "id": 2, "move": "forward", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 0, "start": 39166.6667, "end": 39333.3333, "duration": 166.67, "count": 6, "x": 1098.6159077396878, "y": 191.93561848140462, "mad": [0.6977483706525618, 0.5020608075945461], "dx_cells": 1.044, "dy_lines": -0.013, "gap_ms": 33.33, "id": 3, "move": "forward", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 0, "start": 39366.6667, "end": 39700.0, "duration": 333.33, "count": 11, "x": 846.298008534841, "y": 185.18672091029686, "mad": [0.38585989508442253, 1.004121615189149], "dx_cells": -2.003, "dy_lines": -0.04, "gap_ms": 33.33, "id": 4, "move": "regression", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 0, "start": 39733.3333, "end": 40000.0, "duration": 266.67, "count": 9, "x": 276.7574435482154, "y": 359.8815065392679, "mad": [1.395496741305351, 1.0041216151890922], "dx_cells": -4.52, "dy_lines": 1.04, "gap_ms": 33.33, "id": 5, "move": "return", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 2, "start": 40100.0, "end": 40266.6667, "duration": 166.67, "count": 6, "x": 650.331997022231, "y": 365.438753659961, "mad": [0.5674414826339671, 1.028954730403484], "dx_cells": null, "dy_lines": null, "gap_ms": null, "id": 6, "move": "restart", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 2, "start": 40300.0, "end": 40600.0, "duration": 300.0, "count": 10, "x": 1029.1207343050696, "y": 361.73858519506973, "mad": [5.092081485286826, 0.8649730982756978], "dx_cells": 3.006, "dy_lines": -0.022, "gap_ms": 33.33, "id": 7, "move": "forward", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 2, "start": 40633.3333, "end": 40900.0, "duration": 266.67, "count": 9, "x": 657.0169113548922, "y": 528.8091407983836, "mad": [0.8906783181950004, 1.0041216151892058], "dx_cells": -2.953, "dy_lines": 0.994, "gap_ms": 33.33, "id": 8, "move": "return", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}, {"run": 2, "start": 40933.3333, "end": 41266.6667, "duration": 333.33, "count": 11, "x": 900.805672475491, "y": 526.6142617445279, "mad": [1.5360663582998768, 1.0041216151890922], "dx_cells": 1.935, "dy_lines": -0.013, "gap_ms": 33.33, "id": 9, "move": "forward", "letter": null, "cell": null, "score": null, "row": null, "col": null, "abstain": "session quality", "prior_changed": null}], "read_start": 38600, "read_end": 41300, "settings": {"prior": 0.35, "min_ms": 100, "spread": 0.78}, "mode": "pupil", "synthetic": true, "opencv": "4.11.0", "trace": [[0.0, 461.7, 200.3], [33.33, 452.2, 190.5], [66.67, 472.5, 188.5], [100.0, 452.2, 190.5], [133.33, 462.6, 189.4], [166.67, 462.6, 189.4], [200.0, 461.7, 200.3], [233.33, 451.3, 201.4], [266.67, 452.2, 190.5], [300.0, 462.6, 189.4], [333.33, 967.1, 194.0], [366.67, 956.9, 195.0], [400.0, 957.8, 184.1], [433.33, 967.1, 194.0], [466.67, 968.0, 183.1], [500.0, 967.1, 194.0], [533.33, 956.9, 195.0], [566.67, 1108.8, 190.9], [600.0, 1097.2, 202.9], [633.33, 1098.6, 191.9], [666.67, 1098.6, 191.9], [700.0, 1088.4, 192.9], [733.33, 1098.6, 191.9], [766.67, 846.7, 184.2], [800.0, 846.7, 184.2], [833.33, 836.5, 185.2], [866.67, 846.3, 195.1], [900.0, 836.5, 185.2], [933.33, 835.6, 196.1], [966.67, 846.7, 184.2], [1000.0, 846.3, 195.1], [1033.33, 846.3, 195.1], [1066.67, 835.6, 196.1], [1100.0, 846.7, 184.2], [1133.33, 286.9, 358.9], [1166.67, 276.8, 359.9], [1200.0, 276.8, 359.9], [1233.33, 266.6, 360.9], [1266.67, 276.8, 359.9], [1300.0, 276.8, 359.9], [1333.33, 275.4, 370.9], [1366.67, 266.6, 360.9], [1400.0, 267.5, 349.9], [1433.33, null, null], [1466.67, null, null], [1500.0, 649.8, 366.5], [1533.33, 649.8, 366.5], [1566.67, 649.8, 366.5], [1600.0, 650.9, 355.6], [1633.33, 650.9, 355.6], [1666.67, 670.6, 364.4], [1700.0, 1025.0, 351.3], [1733.33, 1033.2, 372.1], [1766.67, 1034.3, 361.2], [1800.0, 1024.2, 362.2], [1833.33, 1024.2, 362.2], [1866.67, 1035.2, 350.3], [1900.0, 1044.5, 360.2], [1933.33, 1034.3, 361.2], [1966.67, 1014.1, 363.0], [2000.0, 1024.2, 362.2], [2033.33, 657.9, 517.9], [2066.67, 657.0, 528.8], [2100.0, 657.0, 528.8], [2133.33, 646.6, 529.9], [2166.67, 667.2, 527.8], [2200.0, 657.0, 528.8], [2233.33, 657.0, 528.8], [2266.67, 646.6, 529.9], [2300.0, 646.6, 529.9], [2333.33, 909.8, 525.6], [2366.67, 899.7, 526.6], [2400.0, 909.8, 525.6], [2433.33, 899.7, 526.6], [2466.67, 900.8, 515.5], [2500.0, 909.2, 536.6], [2533.33, 899.3, 537.5], [2566.67, 909.2, 536.6], [2600.0, 899.7, 526.6], [2633.33, 909.8, 525.6], [2666.67, 899.3, 537.5]]};
+const $=id=>document.getElementById(id), q=data.quality, p=data.page, events=data.events, origin=data.read_start, end=data.read_end-origin;
+const fmt=n=>(n/1000).toFixed(2)+' s', pct=f=>Math.round(f*100)+'%', dash='—';
+const metric=(name,value,caption)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd><span>'+caption+'</span></div>';
+$('source').textContent=data.synthetic?'Synthetic video · software test only':data.mode==='face'?'Face webcam · local session':'Eye camera · local session';
+$('source').classList.toggle('test',data.synthetic);
+$('metrics').innerHTML=metric('Tracking',pct(q.valid_fraction),q.read_fps.toFixed(1)+' processed frames/s')+
+ metric('Prompted cells',q.cue_hits+' / '+q.cue_total,'Correct positions on cue trials')+
+ metric('Fixations',q.fixations,q.median_ms==null?'No stable intervals':Math.round(q.median_ms)+' ms median duration')+
+ metric('Letter estimates',q.calls+' / '+q.fixations,'Events with a candidate');
+const item=(a,b)=>'<div class="item"><span>'+a+'</span><b>'+b+'</b></div>';
+$('state').textContent=q.reasons.length?'Letter estimates withheld':'Session checks passed';
+$('state').classList.toggle('fail',!!q.reasons.length);
+$('checks').innerHTML=(q.reasons.length?'<ul>'+q.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
+ item('Calibration dots',q.fit_count+' used')+item('Validation dots',q.checks+' usable')+
+ item('90th percentile X error',q.p90_cells?q.p90_cells[0].toFixed(2)+' cells':dash)+
+ item('90th percentile Y error',q.p90_cells?q.p90_cells[1].toFixed(2)+' lines':dash)+
+ item('Final drift targets',q.drift_hits+' / '+q.drift_total)+item('Reading interval',fmt(end))+
+ item('Top positions changed by prior',q.reasons.length?dash:events.filter(e=>e.prior_changed).length+' / '+events.length);
+$('hint').textContent=q.reasons.length?'Try a shorter line, improve the lighting and repeat calibration. Treat the path as exploratory.':'Errors are measured on separate dots. Passing this small test does not establish natural reading accuracy.';
+$('duration').textContent=events.length+' events';
+$('method').textContent='Dispersion filter • '+data.settings.min_ms+' ms minimum • '+data.settings.spread+' cell spread • reading-order weight '+data.settings.prior+
+ '. Transitions allow forward movement, refixation, regression and line returns. Missing frames reset the model. '+(data.synthetic?'The synthetic input uses a moving dark disc. It does not measure webcam accuracy.':'The path and position labels depend on this calibration and text layout.');
+let validation=false, playing=false, last=0, current=end;
+$('slider').max=end;
+const svg=$('plot'), mint='#88e7c7', warm='#ffc17d', white='#f5f4eb';
+function circle(x,y,r,fill,stroke='none',w=1){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'}
+function line(x,y,a,b,color,width){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>'}
+function label(x,y,txt,size,color){return '<text x="'+x+'" y="'+y+'" dy=".34em" text-anchor="middle" font-family="Consolas,monospace" font-weight="bold" font-size="'+size+'" fill="'+color+'">'+txt+'</text>'}
+function show(t){
+ current=Math.min(end,Math.max(t,0));$('slider').value=current;$('time').textContent=fmt(current);
+ let s='', active=-1;
+ if(validation){
+  for(const d of data.targets.filter(d=>d.phase==='check')){
+   const color=d.hit?mint:warm;
+   s+='<rect x="'+(d.x-p.dx/2)+'" y="'+(d.y-p.dy/2)+'" width="'+p.dx+'" height="'+p.dy+'" fill="none" stroke="#45616d" stroke-dasharray="7 7" stroke-width="2"/>';
+   s+=circle(d.x,d.y,17,'none',white,3);
+   if(d.predicted_x!=null)s+=line(d.x,d.y,d.predicted_x,d.predicted_y,color,3)+circle(d.predicted_x,d.predicted_y,8,color);
+   else s+=label(d.x,d.y,'×',28,warm);
+  }
+ }else{
+  const visible=events.filter(e=>e.start-origin<=current);
+  for(const c of p.cells)s+=label(c.x,c.y,c.letter,Math.min(76,p.dx*.82),white);
+  for(let i=1;i<visible.length;i++){
+   const e=visible[i],a=visible[i-1];
+   if(e.move!=='restart')s+=line(a.x,a.y,e.x,e.y,e.move==='regression'?warm:'#77b3b6',3);
+  }
+  for(const e of visible){
+   const color=e.letter?mint:warm;
+   const r=Math.min(57,Math.max(31,25+e.duration/12));
+   const now=current<end && e.end-origin>=current;
+   if(now) active=e.id-1;
+   s+=circle(e.x,e.y,r,now?'#88e7c73d':'none',color,now?8:4);
+   s+=circle(e.x+r*.73,e.y-r*.73,18,color)+label(e.x+r*.73,e.y-r*.73,e.id,22,'#102431');
+  }
+  if(current<end){
+   const pt=data.trace.find(r=>r[0]>=current);
+   if(pt && pt[0]-current<80 && pt[1]!=null)s+=circle(pt[1],pt[2],9,'#fff','#102431',3);
+  }
+ }
+ svg.innerHTML=s;
+ const e=events[active];
+ $('detail').textContent=e?'Event '+e.id+'  ·  '+(e.letter?e.letter+' on line '+e.row+', column '+e.col:e.abstain)+'  ·  '+Math.round(e.duration)+' ms':
+  events.length?'In time order, with repeated visits preserved.':'No stable gaze met the duration and dispersion settings.';
+ document.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('active',Number(b.dataset.i)===active));
+}
+function pause(){playing=false;$('play').textContent='Play'}
+function mode(v){
+ pause();validation=v;
+ $('scan').classList.toggle('on',!v);$('dots').classList.toggle('on',v);
+ $('mapTitle').textContent=v?'Held-out dots':'Gaze path';$('controls').style.display=v?'none':'flex';
+ $('caption').textContent=v?'Rings mark targets. Dots show estimates, boxes show cell size, and crosses show missing trials. Orange indicates a miss.':'Ring size reflects duration. Green marks a candidate and orange marks a withheld letter. A break indicates a reset. Off-screen points are clipped.';
+ show(end)
+}
+function jump(i){mode(false);const e=events[i];show((e.start+e.end)/2-origin)}
+for(const [i,e] of events.entries()){
+ const b=document.createElement('button');b.textContent=e.letter||dash;b.dataset.i=i;b.title='Event '+e.id;
+ b.onclick=()=>jump(i);$('letters').append(b);
+ const tr=document.createElement('tr');tr.dataset.i=i;
+ const vals=[e.id,fmt(e.start-origin),Math.round(e.duration)+' ms',e.move,e.dx_cells==null?dash:e.dx_cells.toFixed(1),e.letter||dash,e.row?e.row+' / '+e.col:dash,e.abstain||'candidate'];
+ tr.innerHTML=vals.map(v=>'<td>'+v+'</td>').join('');tr.onclick=()=>jump(i);$('events').append(tr);
+}
+$('scan').onclick=()=>mode(false);$('dots').onclick=()=>mode(true);
+$('slider').oninput=e=>{pause();show(Number(e.target.value))};$('all').onclick=()=>mode(false);
+function step(ts){if(!playing)return;show(current+ts-last);last=ts;if(current>=end)pause();else requestAnimationFrame(step)}
+$('play').onclick=()=>{if(playing){pause();return}if(current>=end)show(0);playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(step)};
+mode(false);
+</script></body></html>

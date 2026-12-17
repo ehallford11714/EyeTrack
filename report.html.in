@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Lab · Gaze report</title>
+<style>
+:root{--ink:#172e38;--muted:#536975;--border:#d3dfdc;--green:#086956;--mint:#88e7c7;--orange:#b4481e}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.48 "Segoe UI",Arial,sans-serif}
+main{max-width:1240px;margin:auto;padding:26px 36px 40px}header,.row,.ctrl,nav,.mark{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid var(--border)}
+.mark{font-size:18px;font-weight:700;letter-spacing:-.4px}.mark svg{width:35px}
+small,.eyebrow,dt,th{font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
+#source{color:var(--green);background:#dbede5;padding:6px 11px;border-radius:6px;font-weight:650;font-size:13px}
+#source.test{color:#8e4514;background:#ffebcf}
+h1{font:500 clamp(36px,4vw,52px)/1.12 Georgia,serif;letter-spacing:-1.5px;margin:24px 0 8px}
+h2{font-size:20px;letter-spacing:-.45px;margin:0}p{margin:6px 0 0;color:var(--muted)}.lede{font-size:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:23px 0;gap:12px}
+.metrics div,article,aside,section{background:white;border:1px solid var(--border);border-radius:12px}
+.metrics div{padding:16px 20px}dd{margin:4px 0 1px;font-size:30px;letter-spacing:-1px;font-weight:600}
+.metrics span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:18px;align-items:start}
+article{overflow:hidden}.top{padding:16px 19px}.stage{background:#102431;position:relative}
+#plot{display:block;width:100%;aspect-ratio:5/3}nav{gap:4px;background:#edf2ef;border-radius:9px;padding:3px}
+button{background:#fff;color:var(--ink);font:600 13px "Segoe UI",sans-serif;border:1px solid var(--border);border-radius:7px;cursor:pointer;padding:8px 13px}
+button:hover{background:#e3f3ed}button:focus-visible,input:focus-visible{outline:3px solid #559aca}
+nav button{background:transparent;border:none;color:var(--muted)}nav button.on,#play{background:var(--green);color:white}
+.ctrl{padding:15px 18px}input{min-width:50px;flex:1;accent-color:var(--green)}
+#time{font:13px Consolas,monospace}#play{min-width:72px}#caption{font-size:13px;padding:0 19px 15px}
+aside,section{padding:20px}aside h2{margin:5px 0 11px}#state{color:var(--green)}#state.fail{color:var(--orange)}
+ul{margin:6px 0 10px;padding:0 0 0 18px;color:var(--orange);font-size:14px}
+.item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ebefed;font-size:14px}
+.item b{white-space:nowrap}#letters{margin:13px 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+#letters button{padding:6px 9px;color:var(--green);background:#e8f5ef;font-size:16px;min-width:32px}
+#letters button.active{background:var(--green);color:white}.notes{font-size:13px}
+section{margin-top:18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left;white-space:nowrap}
+th,td{padding:10px 9px;border-bottom:1px solid #e6ece9}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.active{background:#e6f4ed}
+.scroll{overflow:auto;max-height:380px;margin-top:12px}th{position:sticky;top:0;background:#fff}
+footer{font-size:13px;color:var(--muted);padding:18px 2px}#detail{min-height:44px;font-size:14px}
+@media(max-width:850px){main{padding:18px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}}
+@media(max-width:490px){.metrics div{padding:11px}.metrics dd{font-size:24px}#source{font-size:11px}header{flex-wrap:wrap}.ctrl{gap:6px;padding:12px}nav button{padding:7px 10px}}
+</style></head><body><main>
+<header><div class="mark"><svg viewBox="0 0 40 28" aria-hidden="true"><path fill="none" stroke="#086956" stroke-width="2.8" d="M2 14 Q20 -9 38 14 Q20 37 2 14Z"/><circle cx="20" cy="14" r="6" fill="#086956"/></svg>Reading Lab</div><span id="source"></span></header>
+<h1>Where the eyes paused</h1>
+<p class="lede">Each estimate marks a possible landing position on the displayed text. A fixation cannot establish which letters the reader recognized.</p>
+<dl class="metrics" id="metrics"></dl>
+<div class="grid"><article>
+<div class="top row"><h2 id="mapTitle">Gaze path</h2><nav><button id="scan" class="on">Reading</button><button id="dots">Validation</button></nav></div>
+<div class="stage"><svg id="plot" viewBox="0 0 1200 720" role="img" aria-label="Fixations on text or errors on separate validation targets"></svg></div>
+<div class="ctrl" id="controls"><button id="play">Play</button><input type="range" id="slider" min="0" step="1" aria-label="Reading time"><span id="time"></span><button id="all">All</button></div>
+<p id="caption"></p></article>
+<aside><div class="eyebrow">Signal quality</div><h2 id="state"></h2><div id="checks"></div>
+<p class="notes" id="hint"></p>
+<h2 style="margin-top:22px">Candidate landings</h2><div id="letters"></div>
+<p id="detail" aria-live="polite"></p><p class="notes">Select a position or an event below to replay it. A dash means the model withheld a letter.</p>
+</aside></div>
+<section><div class="row"><h2>Fixation log</h2><small id="duration"></small></div>
+<p>Movement labels describe shifts between stable samples. Timing starts with the passage.</p>
+<div class="scroll"><table><thead><tr><th>Event</th><th>Start</th><th>Held</th><th>Movement</th><th>Δ cells</th><th>Landing</th><th>Line / Col</th><th>Decision</th></tr></thead><tbody id="events"></tbody></table></div>
+</section>
+<footer id="method"></footer>
+</main><script>
+const data=__SESSION_JSON__;
+const $=id=>document.getElementById(id), q=data.quality, p=data.page, events=data.events, origin=data.read_start, end=data.read_end-origin;
+const fmt=n=>(n/1000).toFixed(2)+' s', pct=f=>Math.round(f*100)+'%', dash='—';
+const metric=(name,value,caption)=>'<div><dt>'+name+'</dt><dd>'+value+'</dd><span>'+caption+'</span></div>';
+$('source').textContent=data.synthetic?'Synthetic video · software test only':data.mode==='face'?'Face webcam · local session':'Eye camera · local session';
+$('source').classList.toggle('test',data.synthetic);
+$('metrics').innerHTML=metric('Tracking',pct(q.valid_fraction),q.read_fps.toFixed(1)+' processed frames/s')+
+ metric('Prompted cells',q.cue_hits+' / '+q.cue_total,'Correct positions on cue trials')+
+ metric('Fixations',q.fixations,q.median_ms==null?'No stable intervals':Math.round(q.median_ms)+' ms median duration')+
+ metric('Letter estimates',q.calls+' / '+q.fixations,'Events with a candidate');
+const item=(a,b)=>'<div class="item"><span>'+a+'</span><b>'+b+'</b></div>';
+$('state').textContent=q.reasons.length?'Letter estimates withheld':'Session checks passed';
+$('state').classList.toggle('fail',!!q.reasons.length);
+$('checks').innerHTML=(q.reasons.length?'<ul>'+q.reasons.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
+ item('Calibration dots',q.fit_count+' used')+item('Validation dots',q.checks+' usable')+
+ item('90th percentile X error',q.p90_cells?q.p90_cells[0].toFixed(2)+' cells':dash)+
+ item('90th percentile Y error',q.p90_cells?q.p90_cells[1].toFixed(2)+' lines':dash)+
+ item('Final drift targets',q.drift_hits+' / '+q.drift_total)+item('Reading interval',fmt(end))+
+ item('Top positions changed by prior',q.reasons.length?dash:events.filter(e=>e.prior_changed).length+' / '+events.length);
+$('hint').textContent=q.reasons.length?'Try a shorter line, improve the lighting and repeat calibration. Treat the path as exploratory.':'Errors are measured on separate dots. Passing this small test does not establish natural reading accuracy.';
+$('duration').textContent=events.length+' events';
+$('method').textContent='Dispersion filter • '+data.settings.min_ms+' ms minimum • '+data.settings.spread+' cell spread • reading-order weight '+data.settings.prior+
+ '. Transitions allow forward movement, refixation, regression and line returns. Missing frames reset the model. '+(data.synthetic?'The synthetic input uses a moving dark disc. It does not measure webcam accuracy.':'The path and position labels depend on this calibration and text layout.');
+let validation=false, playing=false, last=0, current=end;
+$('slider').max=end;
+const svg=$('plot'), mint='#88e7c7', warm='#ffc17d', white='#f5f4eb';
+function circle(x,y,r,fill,stroke='none',w=1){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'}
+function line(x,y,a,b,color,width){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>'}
+function label(x,y,txt,size,color){return '<text x="'+x+'" y="'+y+'" dy=".34em" text-anchor="middle" font-family="Consolas,monospace" font-weight="bold" font-size="'+size+'" fill="'+color+'">'+txt+'</text>'}
+function show(t){
+ current=Math.min(end,Math.max(t,0));$('slider').value=current;$('time').textContent=fmt(current);
+ let s='', active=-1;
+ if(validation){
+  for(const d of data.targets.filter(d=>d.phase==='check')){
+   const color=d.hit?mint:warm;
+   s+='<rect x="'+(d.x-p.dx/2)+'" y="'+(d.y-p.dy/2)+'" width="'+p.dx+'" height="'+p.dy+'" fill="none" stroke="#45616d" stroke-dasharray="7 7" stroke-width="2"/>';
+   s+=circle(d.x,d.y,17,'none',white,3);
+   if(d.predicted_x!=null)s+=line(d.x,d.y,d.predicted_x,d.predicted_y,color,3)+circle(d.predicted_x,d.predicted_y,8,color);
+   else s+=label(d.x,d.y,'×',28,warm);
+  }
+ }else{
+  const visible=events.filter(e=>e.start-origin<=current);
+  for(const c of p.cells)s+=label(c.x,c.y,c.letter,Math.min(76,p.dx*.82),white);
+  for(let i=1;i<visible.length;i++){
+   const e=visible[i],a=visible[i-1];
+   if(e.move!=='restart')s+=line(a.x,a.y,e.x,e.y,e.move==='regression'?warm:'#77b3b6',3);
+  }
+  for(const e of visible){
+   const color=e.letter?mint:warm;
+   const r=Math.min(57,Math.max(31,25+e.duration/12));
+   const now=current<end && e.end-origin>=current;
+   if(now) active=e.id-1;
+   s+=circle(e.x,e.y,r,now?'#88e7c73d':'none',color,now?8:4);
+   s+=circle(e.x+r*.73,e.y-r*.73,18,color)+label(e.x+r*.73,e.y-r*.73,e.id,22,'#102431');
+  }
+  if(current<end){
+   const pt=data.trace.find(r=>r[0]>=current);
+   if(pt && pt[0]-current<80 && pt[1]!=null)s+=circle(pt[1],pt[2],9,'#fff','#102431',3);
+  }
+ }
+ svg.innerHTML=s;
+ const e=events[active];
+ $('detail').textContent=e?'Event '+e.id+'  ·  '+(e.letter?e.letter+' on line '+e.row+', column '+e.col:e.abstain)+'  ·  '+Math.round(e.duration)+' ms':
+  events.length?'In time order, with repeated visits preserved.':'No stable gaze met the duration and dispersion settings.';
+ document.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('active',Number(b.dataset.i)===active));
+}
+function pause(){playing=false;$('play').textContent='Play'}
+function mode(v){
+ pause();validation=v;
+ $('scan').classList.toggle('on',!v);$('dots').classList.toggle('on',v);
+ $('mapTitle').textContent=v?'Held-out dots':'Gaze path';$('controls').style.display=v?'none':'flex';
+ $('caption').textContent=v?'Rings mark targets. Dots show estimates, boxes show cell size, and crosses show missing trials. Orange indicates a miss.':'Ring size reflects duration. Green marks a candidate and orange marks a withheld letter. A break indicates a reset. Off-screen points are clipped.';
+ show(end)
+}
+function jump(i){mode(false);const e=events[i];show((e.start+e.end)/2-origin)}
+for(const [i,e] of events.entries()){
+ const b=document.createElement('button');b.textContent=e.letter||dash;b.dataset.i=i;b.title='Event '+e.id;
+ b.onclick=()=>jump(i);$('letters').append(b);
+ const tr=document.createElement('tr');tr.dataset.i=i;
+ const vals=[e.id,fmt(e.start-origin),Math.round(e.duration)+' ms',e.move,e.dx_cells==null?dash:e.dx_cells.toFixed(1),e.letter||dash,e.row?e.row+' / '+e.col:dash,e.abstain||'candidate'];
+ tr.innerHTML=vals.map(v=>'<td>'+v+'</td>').join('');tr.onclick=()=>jump(i);$('events').append(tr);
+}
+$('scan').onclick=()=>mode(false);$('dots').onclick=()=>mode(true);
+$('slider').oninput=e=>{pause();show(Number(e.target.value))};$('all').onclick=()=>mode(false);
+function step(ts){if(!playing)return;show(current+ts-last);last=ts;if(current>=end)pause();else requestAnimationFrame(step)}
+$('play').onclick=()=>{if(playing){pause();return}if(current>=end)show(0);playing=true;$('play').textContent='Pause';last=performance.now();requestAnimationFrame(step)};
+mode(false);
+</script></body></html>

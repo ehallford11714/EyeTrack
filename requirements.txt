@@ -1,0 +1,4 @@
+# Tested on 64-bit Windows with CPython 3.12. MediaPipe 0.10.21 includes Face Mesh.
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
