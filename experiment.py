@@ -16,7 +16,7 @@ from memory import Memory
 from vision import tracker
 
 
-def build(task, order, probe, optical=False):
+def build(task, order, probe, optical=False, pilot=False):
     seq=[]
     def put(phase,duration,**kw):
         t=seq[-1]["end_ms"] if seq else 0
@@ -28,7 +28,12 @@ def build(task, order, probe, optical=False):
     if task=="letter":
         put("explain",3000,message="Follow the dot to each letter and back")
         put("anchor",1150)
-        for _,char in order:
+        for index,(_,char) in enumerate(order):
+            if pilot and index and index%3==0:
+                # Keep the scored windows identical. Give the reader a brief
+                # blink break and a fresh left anchor between groups of three.
+                put("explain",1550,message="Rest your eyes")
+                put("anchor",1150)
             put("glyph",RETURN,stimulus=char)
             put("anchor",END-RETURN)
     else:
@@ -160,6 +165,43 @@ def emit(**msg):
     print("EYE "+json.dumps(msg),flush=True)
 
 
+def await_reader(count,model):
+    """Allow the reader to take their seat before accessing the webcam."""
+    import tkinter as tk
+    root=tk.Tk()
+    root.title("EyeTrack · Augmented A–Z test")
+    root.configure(bg=BG,padx=28,pady=24)
+    root.resizable(False,False)
+    result=[]
+    def start(*_):
+        result.append(True)
+        root.destroy()
+    def line(message,size,color=FG):
+        tk.Label(root,text=message,bg=BG,fg=color,font=("Segoe UI",size),
+                 justify="left",wraplength=500).pack(anchor="w",pady=6)
+    line("A–Z  /  BLIND TEST",10,ACCENT)
+    line(f"{count} letters ready",21)
+    line(f"{model.parents} real examples and {model.generated} training variations. "
+         "Your new eye movements will be scored with both models.",11)
+    line("Center your face and press Space in the camera preview. Follow the dots, "
+         "look at each letter, then return to the left dot. Rest between groups of three.",11)
+    line("Camera off until you start. Results stay local. No video saved.",10,ACCENT)
+    buttons=tk.Frame(root,bg=BG)
+    buttons.pack(fill="x",pady=(14,0))
+    tk.Button(buttons,text="Open webcam",command=start,bg=ACCENT,font=("Segoe UI",12),padx=14).pack(side="left")
+    tk.Button(buttons,text="Cancel",command=root.destroy,font=("Segoe UI",12),padx=10).pack(side="right")
+    root.bind("<Escape>",lambda _:root.destroy())
+    root.bind("<Return>",start)
+    root.update_idletasks()
+    root.geometry(f"+{max(0,(root.winfo_screenwidth()-root.winfo_width())//2)}+{max(0,(root.winfo_screenheight()-root.winfo_height())//2)}")
+    root.attributes("-topmost",True)
+    root.after(1800,lambda:root.attributes("-topmost",False))
+    root.after(300000,root.destroy)
+    root.mainloop()
+    if not result:
+        raise ValueError("Test closed before the camera opened. Restart from Alphabet.")
+
+
 def run(config):
     db=Memory(config["db"])
     task,mode=config["task"],config["mode"]
@@ -181,10 +223,21 @@ def run(config):
                 progress=lambda phase,ms,total,rows:emit(phase="optical check",percent=int(100*ms/total)))
         emit(phase="done",percent=100,optical=optics.check(rows))
         return
-    order=db.schedule(task,mode,config.get("selected"))
+    pilot=None
+    if task=="pilot":
+        import augment
+        emit(phase="Generating training variations",percent=0)
+        bank,order=augment.plan(db,config["limit"])
+        pilot=augment.Model(bank)
+        task="letter"
+        if config.get("wait_for_reader"):
+            emit(phase="Ready · choose Open webcam in the EyeTrack window",percent=0)
+            await_reader(len(order),pilot)
+    else:
+        order=db.schedule(task,mode,config.get("selected"))
     if task=="letter" and mode=="train" and config.get("quick"):
         order=order[:3]
-    plan=build(task,order,config.get("probe",False),bool(config.get("optics")))
+    plan=build(task,order,config.get("probe",False),bool(config.get("optics")),pilot is not None)
     plan["facial"]=bool(config.get("facial"))
     emit(phase="preview",percent=0)
     def update(phase,ms,total,rows):
@@ -197,8 +250,8 @@ def run(config):
     data=project(plan,rows,order)
     probes=[dict(rt_us=s["rt_us"],correct=s["correct"],onset_us=s.get("onset_us"))
             for s in plan["segments"] if s["phase"]=="probe"]
-    ids=db.save(task,mode,data,rating=config.get("rating"),probes=probes,energy=config.get("energy"))
-    emit(phase="done",percent=100,ids=ids)
+    ids=db.save(task,mode,data,rating=config.get("rating"),probes=probes,energy=config.get("energy"),pilot=pilot)
+    emit(phase="done",percent=100,ids=ids,pilot=pilot is not None)
 
 
 if __name__=="__main__":

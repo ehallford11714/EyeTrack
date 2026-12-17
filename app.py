@@ -120,6 +120,12 @@ class Service:
                 config={k:p.get(k) for k in ("task","mode","selected","device","probe","rating","energy","facial")}
                 if config["task"]==blind.TASK:
                     config=dict(task=blind.TASK,mode="test",device=config["device"],rating=None)
+                elif config["task"]=="pilot":
+                    import augment
+                    limit=p.get("limit",26)
+                    augment.plan(self.store,limit)
+                    config=dict(task="pilot",mode="test",device=config["device"],limit=limit,rating=None,
+                                wait_for_reader=p.get("wait_for_reader") is True)
                 elif config["task"]=="motion":
                     if config["mode"] not in ("zero","train","infer") or p.get("seconds") not in (15,30,60,90):
                         raise ValueError("Invalid reading settings.")
@@ -131,7 +137,7 @@ class Service:
                     config=dict(task="optics",mode="check",device=config["device"],rating=None)
                 else:
                     self.store.schedule(config["task"],config["mode"],config["selected"])
-                config["optics"]=p.get("optics") is True
+                config["optics"]=config["task"]!="pilot" and p.get("optics") is True
                 config["quick"]=p.get("quick") is True
                 if type(config["device"]) is not int or config["device"] not in range(6):
                     raise ValueError("Choose a camera from 0 to 5.")
@@ -305,9 +311,10 @@ def main():
     parser.add_argument("--motion",action="store_true",help="Open the unknown text experiment.")
     parser.add_argument("--bench",action="store_true",help="Open the research benchmark.")
     parser.add_argument("--blind",action="store_true",help="Open the 100-reading study.")
+    parser.add_argument("--alphabet",action="store_true",help="Open the alphabet and augmented test.")
     parser.add_argument("--data",type=Path,default=ROOT/"local_data")
     args=parser.parse_args()
-    fragment="#blind" if args.blind else "#bench" if args.bench else "#motion" if args.motion else "#seed" if args.seed else ""
+    fragment="#letter" if args.alphabet else "#blind" if args.blind else "#bench" if args.bench else "#motion" if args.motion else "#seed" if args.seed else ""
     lock=None
     if os.name=="nt" and args.postgres and not args.no_open:
         lock=reserve_dashboard(args.data,fragment)

@@ -79,7 +79,7 @@ function rankings(d){
  const letter=d.task==='letter';
  const top=r.ranking.slice(0,letter?5:3);
  const name=id=>id==null?'Unknown':short(d.names[id]||id);
- return `<div class="rule"></div><div class="row"><h2>${letter?'Letter candidates':'Candidate passages'}</h2>${tag(r.choice===null?'Unknown':'Closest match',r.choice===null?'warn':'')}</div>
+ return `<div class="rule"></div><div class="row"><h2>${letter?'Letter candidates':'Candidate passages'}</h2>${tag(r.baseline?'Augmented pilot':r.choice===null?'Unknown':'Closest match',r.choice===null?'warn':'')}</div>
  <p>${r.reason?safe(r.reason):'<b>'+name(r.choice)+'</b>'}</p>
  <small>Lower distance indicates a closer match. ${r.inference_us!=null?'Scoring took '+fmt(r.inference_us)+' µs.':''} ${d.answer!=null?'Shown target · '+name(d.answer):''}</small>
  ${top.map((v,i)=>`<details ${i===0&&!letter?'open':''}><summary>${i+1}. ${name(v.id)} &nbsp; · &nbsp; ${v.distance.toFixed(3)}</summary>
@@ -103,7 +103,7 @@ function signalPanel(d){
  <details><summary>Inspect jump angles, speed and letter candidates</summary><div class="scroll"><table><thead><tr><th>Start</th><th>Held</th><th>Jump</th><th>Angle</th><th>px/s</th><th>Letters</th></tr></thead><tbody>
  ${ev.map((e,i)=>`<tr><td>${fmt(e.t)}</td><td>${fmt(e.duration)} ms</td><td>${fmt(e.jump)}</td><td>${e.angle==null?'—':fmt(e.angle)+'°'}</td><td>${fmt(e.velocity)}</td><td>${safe(d.result?.ranking?.[0]?.alignment?.candidates?.[i]?.join(' ')||'—')}</td></tr>`).join('')}</tbody></table></div><small>Times in ms. Speed is displacement divided by the sampled gap, not peak eye velocity. Letters assume the top passage.</small></details>`;
  const decision=d.result?'<div class="callout gap"><h3>'+(demo?'Example prediction':d.result.choice==null?'Prediction withheld':'Predicted '+d.task)+'</h3><div class="mono">'+(d.result.choice==null?'Unknown':text(d.names[d.result.choice]))+'</div>'+(d.result.reason?'<small>'+safe(d.result.reason)+'</small>':'')+'</div>':'';
- const closest=d.result&&d.result.choice==null&&d.result.ranking.length?'<div class="callout warm gap"><h3>Best guess · low confidence</h3>'+text(d.names[d.result.ranking[0].id])+'<small>The closest candidate failed the acceptance rule. It remains withheld in the accuracy report.</small></div>':'';
+ const closest=d.result?.baseline?`<div class="mini">${mini('Augmented guess',safe(d.result.ranking[0].id))}${mini('Originals only',safe(d.result.baseline))}${mini('Letter shown',safe(d.answer))}</div>`:d.result&&d.result.choice==null&&d.result.ranking.length?'<div class="callout warm gap"><h3>Best guess · low confidence</h3>'+text(d.names[d.result.ranking[0].id])+'<small>The closest candidate failed the acceptance rule. It remains withheld in the accuracy report.</small></div>':'';
  body=decision+closest+(!letter&&d.id?construction(d)+btn('Try zero-shot infilling','revisit:'+d.id,'gap'):'')+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+extraPanel(d)+rankings(d);
  }else body=`<p class="callout warm gap">${safe(d.error||'No usable signal.')}</p>`;
  return `<section><div class="row"><h2>${letter?'Outward and return movement':'Gaze reconstruction'}</h2>${badge}</div>
@@ -139,9 +139,19 @@ function history(){
  `<section><div class="row"><h2>${rows.length} saved trials</h2><div class="actions">${btn('Previous','prev','',!pageNum)} ${pageNum+1} / ${count} ${btn('Next','next','',pageNum+1>=count)}</div></div>
  ${rows.length?`<div class="scroll"><table><tr><th>Date</th><th>Type</th><th>Target</th><th>Result</th><th>Scoring</th><th></th></tr>
  ${rows.slice(pageNum*25,pageNum*25+25).map(r=>`<tr><td>${when(r.happened)}</td><td>${r.task} · ${r.mode}</td><td>${r.label?nameOf(r.task,r.label):'Unlabeled'}</td>
- <td>${r.error?tag('Rejected','warn'):r.mode==='train'?tag('Learned'):nameOf(r.task,r.choice)}</td>
+ <td>${r.error?tag('Rejected','warn'):r.mode==='train'?tag('Learned'):r.pilot?tag('Augmented · '+r.top,r.top===r.label?'':'warn'):nameOf(r.task,r.choice)}</td>
  <td>${r.time!=null?fmt(r.time*1000)+' µs':'—'}</td>
  <td>${btn('Open','view:'+r.id,'ghost')} ${btn('Forget','forget:'+r.id,'ghost danger')}</td></tr>`).join('')}</table></div>`:'<p class="empty">No saved trials yet. Synthetic examples stay separate from this history.</p>'}</section>`
+}
+function pilotPanel(p){
+ if(!p.ready)return '';
+ return `<section style="margin-bottom:18px">
+ <div class="row"><h2>Augmented blind test</h2>${btn(p.attempts?'Continue test':'Start augmented test','pilot','primary')}</div>
+ <p>${p.parents} real recordings · ${p.generated==null?'up to '+p.per_source+' variations per recording':p.generated+' training variations'} · ${p.pending.length} letters left this round</p>
+ <div class="mini">${mini('Fresh webcam trials',p.valid+' / '+p.attempts+' usable')}${mini('Augmented top choice',p.valid?p.top+' / '+p.valid+' · '+pct(p.top,p.valid):'Awaiting test')}${mini('Originals only',p.valid?p.baseline+' / '+p.valid+' · '+pct(p.baseline,p.valid):'Awaiting test')}</div>
+ ${p.valid?`<small>Augmentation gained ${p.wins} correct guesses and lost ${p.losses}. The true letter ranked in the top three on ${p.top3} of ${p.valid} trials. See History for each comparison.</small>`:''}
+ <small>Both models rank all 26 letters on the same fresh recordings. Chance is 3.85%. Synthetic variations stay out of these scores. Only results for the current training set are shown.</small>
+ </section><h3 style="margin-bottom:10px">Standard model · two real examples per letter</h3>`
 }
 function render(){
  $('place').textContent=title[tab];
@@ -159,7 +169,7 @@ function render(){
  let status=ready?'Ready for a fresh blind test. Training and test trials are kept separate.':letter?'Train two usable examples of each letter to unlock a 26-way blind test.':'Train at least two passages twice each to unlock a blind test.';
  let top=intro(title[tab],letter?'Compare 13 timing and movement features with a sparse velocity spectrum.':'Match a gaze recording to passages learned on this computer.',
  btn('Blind test','test','',!ready)+btn(letter?'Train letters':'Train selected','train','primary'));
- stage.innerHTML=top+metrics(m,letter)+`<div class="grid">${leftPanel(m,letter)}<div class="stack">
+ stage.innerHTML=top+(letter?pilotPanel(state.pilot):'')+metrics(m,letter)+`<div class="grid">${leftPanel(m,letter)}<div class="stack">
  <div class="callout">${status} ${modelView[tab]?.mode!=='demo'?btn('View example','demo','ghost'):''}</div>
  ${signalPanel(modelView[tab])}</div></div>`;
 }
@@ -236,7 +246,11 @@ async function poll(){
    const t=batch[0].task;
    modelView[t]=await api('trial',{id:(valid[0]||batch[0]).id});
    await switchTab(t);
-   dialog('Session saved',`<p>${valid.length} of ${batch.length} trials had usable gaze. ${batch.length-valid.length} rejected.</p>
+   if(job.pilot){
+    dialog('Augmented test saved',`<p>${valid.length} of ${batch.length} recordings passed tracking checks.</p>
+    ${valid.length?`<p>Augmented · ${valid.filter(r=>r.top===r.label).length} correct. Originals only · ${valid.filter(r=>r.baseline===r.label).length} correct.</p>`:''}
+    <small>${batch.length-valid.length} rejected. Only usable attempts count. Unfinished letters take priority next time.</small>`,btn('View results','close','primary'))
+   }else dialog('Session saved',`<p>${valid.length} of ${batch.length} trials had usable gaze. ${batch.length-valid.length} rejected.</p>
    ${batch[0].mode==='test'?'<p>'+valid.filter(r=>r.choice===r.label).length+' correct accepted predictions. See History for every result.</p>':''}
    <p class="note">${safe(batch.find(r=>r.error)?.error||'Open Timing & mood for your check-in and response times.')}</p>`,btn('View results','close','primary'))
   }
@@ -247,6 +261,14 @@ async function poll(){
 }
 
 async function action(a,id){
+ if(a==='pilot'){
+  const count=state.pilot.pending.length;
+  return dialog('Augmented A–Z test',`<p>Follow each dot. Look at the letter on the right and return to the dot on the left. Rest briefly between groups of three.</p>
+  <label>Session length<select id="pilotLimit">${[3,6].filter(n=>n<count).map(n=>`<option value="${n}">${n} letters</option>`).join('')}<option value="26">All remaining · ${count} letters</option></select></label>
+  <label>Camera<select id="pilotDevice">${[0,1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></label>
+  <small>Press Space in the preview to start. Esc cancels this session. Results stay local. Only gaze is used. No face video is saved.</small>`,btn('Cancel','close')+btn('Open webcam','pilotStart','primary'))
+ }
+ if(a==='pilotStart')return progress(await api('start',{task:'pilot',device:+$('pilotDevice').value,limit:+$('pilotLimit').value}));
  if(a.startsWith('blind'))return blindAction(a,id);
  if(a.startsWith('opt'))return optAction(a);
  if(a.startsWith('motion')||a==='revisit')return motionAction(a,id);

@@ -1,5 +1,15 @@
 # EyeTrack
 
+## Augmented alphabet test
+
+Open **Alphabet** and choose **Start augmented test** after recording at least one usable example of every letter. Choose three, six or all remaining letters. Press Space in the camera preview. Follow the calibration dots and look from the left dot to each letter and back. A short break separates groups of three. Finish the final drift check to save the session. Esc cancels the current session. Subsequent sessions prioritize letters with the fewest usable pilot tests.
+
+Each real training trace gets up to 16 deterministic, in-memory variants. The augmenter perturbs timing by up to 0.55 frame while pinning the cues, adds up to 1.5° of rotation, ±3.5% spatial scale, ±12 px of position offset and small gaze noise. Each derived trace must pass the normal feature extractor. These perturbations are experimental assumptions. They add no new independent observations. The standard two-real-example requirement is unchanged.
+
+The pilot compares the same fresh gaze trace against every letter using the original and augmented training sets. Both use a scaled distance across 13 features plus a spectral distance. The augmented version pools related traces with a soft minimum and gives each original equal weight within its letter. The control uses the originals alone with identical feature scales. No face, glint, keyboard response, prompt letter or trial position enters the predictor. Guesses are forced rankings without a validated confidence cutoff. The comparison reports top-one and top-three hits, rejections, wins and losses for the current training set. History preserves earlier runs when the training set changes. Training variants never enter the journal or the accuracy denominator.
+
+The in-memory `augment.stress_check(bank)` simulation applies stronger perturbations and removes a frame. The probe and training sets share original sources. This checks robustness to a synthetic transformation only. Use the webcam trial comparison to assess performance across independent captures.
+
 ## 100 blind webcam readings
 
 Select **Blind study** in the sidebar for ten resumable blocks of ten readings. Randomized layouts and five matched passage pairs help test whether eye movements distinguish the words. Predictions stay hidden until completion. The results compare predicted wording against two controls and report a separate ten-way recognition score. See [the study protocol](BLIND-STUDY.md) for instructions and scoring.

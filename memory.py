@@ -13,6 +13,7 @@ import facial
 import motion
 import time
 import alphabet
+import augment
 import scanpath
 from protocol import layout
 
@@ -39,6 +40,7 @@ class Memory:
             CREATE TABLE IF NOT EXISTS notes (batch TEXT PRIMARY KEY, rating INTEGER, energy INTEGER, probes TEXT);
             CREATE TABLE IF NOT EXISTS blind_runs (
                 id TEXT PRIMARY KEY, created TEXT NOT NULL, protocol TEXT NOT NULL, plan TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS pilot_batches (batch TEXT PRIMARY KEY,bank_id TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS trials (
                 id INTEGER PRIMARY KEY, happened TEXT NOT NULL, batch TEXT NOT NULL,
                 task TEXT NOT NULL, mode TEXT NOT NULL, label TEXT, signal TEXT,
@@ -104,7 +106,7 @@ class Memory:
         RNG.shuffle(order)
         return [(k,labels[k]) for k in order]
 
-    def save(self,task,mode,trials,source="camera",rating=None,probes=None,energy=None):
+    def save(self,task,mode,trials,source="camera",rating=None,probes=None,energy=None,pilot=None):
         if task not in MODELS or mode not in ("train","test","infer") or not trials:
             raise ValueError("Invalid recording request.")
         model=MODELS[task]
@@ -118,6 +120,10 @@ class Memory:
                 db.execute("INSERT INTO notes VALUES(?,?,?,?)",(batch,rating,energy,encode(probes or [])))
             labels=self.labels(db,task)
             bank=self.bank(db,task) if mode!="train" else []
+            if pilot is not None:
+                if (task,mode,source)!=("letter","test","camera") or pilot.bank_id!=augment.identity(bank):
+                    raise ValueError("The training set changed. Start a fresh augmented test.")
+                db.execute("INSERT INTO pilot_batches VALUES(?,?)",(batch,pilot.bank_id))
             for trial in trials:
                 label,points,error=trial[:3]
                 face=trial[3] if len(trial)>3 else None
@@ -138,7 +144,8 @@ class Memory:
                         # This is the only classifier call. The answer is stored separately
                         # after scoring. Test and imported predictions never update training.
                         start=time.perf_counter_ns()
-                        verdict=(model.predict(signal,bank,labels) if task=="passage"
+                        verdict=(pilot.predict(signal) if pilot is not None
+                                 else model.predict(signal,bank,labels) if task=="passage"
                                  else model.predict(signal,bank))
                         verdict["inference_us"]=round((time.perf_counter_ns()-start)/1000)
                         verdict["inference_ms"]=verdict["inference_us"]/1000
@@ -273,6 +280,7 @@ class Memory:
     def forget(self,uid):
         with self.db() as db:
             db.execute("DELETE FROM trials WHERE id=? AND task!='blind100'",(int(uid),))
+            db.execute("DELETE FROM pilot_batches WHERE batch NOT IN (SELECT batch FROM trials)")
             db.execute("DELETE FROM notes WHERE batch NOT IN (SELECT batch FROM trials)")
 
     def clear_note(self,batch):
@@ -297,14 +305,18 @@ class Memory:
             result["comparison"]=cognition.compare(result["notes"])
             for task in MODELS:
                 samples=defaultdict(list)
-                for k,s in self.bank(db,task):
+                bank=self.bank(db,task)
+                if task=="letter":
+                    result["pilot"]=augment.summary(db,bank)
+                for k,s in bank:
                     samples[k].append(s)
                 labels=self.labels(db,task)
                 stats={k:dict(n=len(samples[k]),facial=sum(bool(s.get("face")) for s in samples[k]),
                               profile=alphabet.profile(samples[k])
                               if task=="letter" else {}) for k in labels}
                 tests=[(r[0],json.loads(r[1]) if r[1] else None) for r in db.execute(
-                    "SELECT label, verdict FROM trials WHERE mode='test' AND task=?",(task,))]
+                    """SELECT label, verdict FROM trials WHERE mode='test' AND task=?
+                       AND batch NOT IN (SELECT batch FROM pilot_batches)""",(task,))]
                 valid=[(k,v) for k,v in tests if v]
                 called=[(k,v) for k,v in valid if v["choice"] is not None]
                 paired=[(k,v) for k,v in valid if v.get("combined",{}).get("available")]
@@ -326,12 +338,15 @@ class Memory:
                              for g in (comparisons[-1][1]["without"] if comparisons else {})},
                     top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
                     chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
-            for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict
+            for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict,
+                                   batch IN (SELECT batch FROM pilot_batches) AS pilot
                                    FROM trials WHERE task NOT IN ('motion','blind100') ORDER BY id DESC"""):
                 item=dict(r)
                 v=item.pop("verdict")
                 if v:
                     pred=json.loads(v)
                     item.update(choice=pred["choice"],time=pred["inference_ms"])
+                    if item["pilot"]:
+                        item.update(top=pred["ranking"][0]["id"],baseline=pred["baseline"])
                 result["history"].append(item)
         return result
