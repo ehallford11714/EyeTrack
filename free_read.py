@@ -6,6 +6,7 @@ import tkinter as tk
 from live import Camera,View,ACCENT,BG
 from vision import tracker
 import motion
+import optics
 
 
 def record(config,emit):
@@ -34,10 +35,14 @@ def record(config,emit):
         begin=None
         limit=config["seconds"]
         samples=[]
+        optical=[]
+        reference=[]
+        reference_start=None
         recent=[]
         last=time.perf_counter()
         previous=None
         with closing(tracker("face")) as detector:
+            detector.capture_optics=bool(config.get("optics"))
             while True:
                 root.update()
                 if flags["cancel"]:
@@ -56,12 +61,26 @@ def record(config,emit):
                 if begin is None:
                     recent=(recent+[(t,eye.status)])[-20:]
                     fps=(len(recent)-1)/max(.001,t-recent[0][0])
-                    view.preview(frame,eye.status,fps,False)
-                    if not flags["start"]:
-                        continue
-                    flags["start"]=False
-                    if len(recent)<5 or any(s!="ok" for _,s in recent[-5:]):
-                        view.label(600,700,"Wait for tracking, then press Space.",18,ACCENT)
+                    if reference_start is None:
+                        view.preview(frame,eye.status,fps,False)
+                        if detector.capture_optics:
+                            view.label(600,702,optics.preview(eye.optic),17,ACCENT)
+                        if not flags["start"]:
+                            continue
+                        flags["start"]=False
+                        if len(recent)<5 or any(s!="ok" for _,s in recent[-5:]):
+                            view.label(600,700,"Wait for tracking, then press Space.",18,ACCENT)
+                            continue
+                        if detector.capture_optics:
+                            view.canvas.delete("all")
+                            view.dot(600,360,14,ACCENT)
+                            view.label(600,480,"Look at the center dot",22)
+                            root.update_idletasks()
+                            reference_start=time.perf_counter()
+                            continue
+                    elif t-reference_start<2.2:
+                        if t-reference_start>=.6:
+                            reference.append(optics.sample((t-reference_start)*1000,eye))
                         continue
                     root.attributes("-fullscreen",False)
                     root.attributes("-topmost",True)
@@ -80,10 +99,15 @@ def record(config,emit):
                     note.config(text=f"Get ready · {-ticks}" if elapsed<0 else f"Read now · {limit-ticks} s left")
                     emit(phase="get ready" if elapsed<0 else "reading",percent=max(0,int(100*elapsed/limit)))
                 if 0<=elapsed<limit:
+                    if detector.capture_optics:
+                        optical.append(optics.sample(elapsed*1000,eye))
                     samples.append([(t-begin)*1000,eye.u if eye.status=="ok" else None,
                                     eye.v if eye.status=="ok" else None])
         emit(phase="analyzing",percent=99)
-        return motion.measurements(samples)
+        signal=motion.measurements(samples)
+        if optical:
+            signal["optics"]=optics.summarize(optical,optics.baseline(reference))
+        return signal
     finally:
         if camera:
             camera.close()

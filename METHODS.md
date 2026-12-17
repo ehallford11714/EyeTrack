@@ -1,5 +1,7 @@
 # EyeTrack study guide
 
+See the [literature review](LITERATURE.md) for the four-document benchmark, deployment cutoff, 100-field comparison, camera reflection checks, and evaluation plan. The benchmark uses separate angular readings. The following studies cover the earlier algorithms and distinct word and letter tasks.
+
 ## Unknown text experiment
 
 **The experiments did not reliably recover the words of previously unseen passages.** A spectrogram reorganizes the movement signal across time and frequency. In a magnitude-only representation the signs of both velocity components can be reversed without changing the magnitudes. Even complex phase and endpoints cannot tell which of two equally spaced strings appeared under the same path. The separate known-text experiment below carries additional information.

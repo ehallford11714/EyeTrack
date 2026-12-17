@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), stage=$('stage'), modal=$('modal');
 const token=document.querySelector('meta[name=session]').content;
 let state, tab='passage', active='A', modelView={},selected=new Set(), seen=new Set(), busy=false, timer, chartEntry, pageNum=0;
-const title={motion:'Unknown text',seed:'Seed 1 decoder',storage:'Local storage',passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
+const title={optics:'Eye reflections',bench:'Research benchmark',motion:'Unknown text',seed:'Seed 1 decoder',storage:'Local storage',passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=(s,k='')=>`<span class="tag ${k}">${safe(s)}</span>`;
 const btn=(s,a,c='',off=false)=>`<button data-act="${a}" class="${c}" ${off?'disabled':''}>${s}</button>`;
@@ -104,7 +104,7 @@ function signalPanel(d){
  ${ev.map((e,i)=>`<tr><td>${fmt(e.t)}</td><td>${fmt(e.duration)} ms</td><td>${fmt(e.jump)}</td><td>${e.angle==null?'—':fmt(e.angle)+'°'}</td><td>${fmt(e.velocity)}</td><td>${safe(d.result?.ranking?.[0]?.alignment?.candidates?.[i]?.join(' ')||'—')}</td></tr>`).join('')}</tbody></table></div><small>Times in ms. Speed is displacement divided by the sampled gap, not peak eye velocity. Letters assume the top passage.</small></details>`;
  const decision=d.result?'<div class="callout gap"><h3>'+(demo?'Example prediction':d.result.choice==null?'Prediction withheld':'Predicted '+d.task)+'</h3><div class="mono">'+(d.result.choice==null?'Unknown':text(d.names[d.result.choice]))+'</div>'+(d.result.reason?'<small>'+safe(d.result.reason)+'</small>':'')+'</div>':'';
  const closest=d.result&&d.result.choice==null&&d.result.ranking.length?'<div class="callout warm gap"><h3>Best guess · low confidence</h3>'+text(d.names[d.result.ranking[0].id])+'<small>The closest candidate failed the acceptance rule. It remains withheld in the accuracy report.</small></div>':'';
- body=decision+closest+(!letter&&d.id?construction(d)+btn('Try zero-shot infilling','revisit:'+d.id,'gap'):'')+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+rankings(d);
+ body=decision+closest+(!letter&&d.id?construction(d)+btn('Try zero-shot infilling','revisit:'+d.id,'gap'):'')+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+extraPanel(d)+rankings(d);
  }else body=`<p class="callout warm gap">${safe(d.error||'No usable signal.')}</p>`;
  return `<section><div class="row"><h2>${letter?'Outward and return movement':'Gaze reconstruction'}</h2>${badge}</div>
  <small>${demo?'Simulated motion only. This example is never used for training.':when(d.happened)+(d.answer&&d.mode==='train'?' · '+short(d.names[d.answer]):'')} ${s?' · '+fmt(s.fps)+' fps · '+pct(s.coverage,1)+' tracked':''}</small>${body}</section>`
@@ -146,6 +146,8 @@ function history(){
 function render(){
  $('place').textContent=title[tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='optics'){stage.innerHTML=optPage();return}
+ if(tab==='bench'){stage.innerHTML=benchPage();return}
  if(tab==='seed'){seedPage();return}
  if(tab==='motion'){motionPage();return}
  if(tab==='storage'){storagePage();return}
@@ -162,6 +164,8 @@ function render(){
 }
 async function switchTab(t){
  tab=t;window.scrollTo(0,0);
+ if(t==='optics'&&!opticSample)opticSample=await api('optics');
+ if(t==='bench'&&!bench)bench=await api('benchmark');
  if(t==='seed'&&!seedDemo)seedDemo=await api('seed');
  if(t==='motion')await loadMotion();
  if(['letter','passage'].includes(t)&&!modelView[t]){
@@ -182,6 +186,8 @@ function setup(mode){
  const desc=letter?'Follow the left dot to the large letter and back. The order is randomized. A full round takes about 75 seconds.':train?'Read each selected passage twice, in a shuffled order. Each passage stays on screen for six seconds.':'Read a randomly chosen learned passage. The primary classifier receives only gaze times and coordinates.';
  dialog(train?'Training session':'Blind test',`<p>${desc}</p><p>Use one reader, steady lighting and a stationary camera. Press Space in the preview to begin. Esc cancels.</p>
  <label>Camera<select id="device">${[0,1,2,3,4,5].map(i=>`<option>${i}</option>`).join('')}</select></label>
+ ${letter&&train?'<label><input type="checkbox" id="quick"> Short round · three letters to check tracking</label>':''}
+ ${opticOption()}
  <label><input type="checkbox" id="facial" checked> Include facial movement alongside gaze</label>
  <small>Locally saves relative tilt, brow, eyelid and mouth changes. No images or landmark mesh. A separate combined score needs two face-enabled examples per candidate. You can uncheck this for gaze alone.</small>
  <div class="split">${rating('rating','Mood · optional','Unpleasant','Pleasant')}${rating('energy','Activation · optional','Low','High')}</div>
@@ -214,6 +220,7 @@ async function poll(){
  else if(busy){
   busy=false;modal.close();
   if(job.error)dialog('Session ended',`<p>${safe(job.error)}</p>`,btn('Close','close'));
+  else if(job.optical){opticSample=job.optical;await switchTab('optics')}
   else if(job.motion_id){motionId=job.motion_id;await refresh();await switchTab('motion')}
   else if(job.ids){
    await refresh();
@@ -232,6 +239,7 @@ async function poll(){
 }
 
 async function action(a,id){
+ if(a.startsWith('opt'))return optAction(a);
  if(a.startsWith('motion')||a==='revisit')return motionAction(a,id);
  if(a==='synchronize'){await api('sync');await refresh();render();return}
  if(a==='seed3d'){sourceId='seed';shapeMode='time';meshRate=seedRate();meshLegacy=demoChoice==='legacy';return switchTab('geometry')}
@@ -248,7 +256,7 @@ async function action(a,id){
  if(a==='save'){const n=await api('passage',{text:$('body').value});selected.add(n.id);await refresh();modal.close();render();return}
  if(a==='train'||a==='test')return setup(a);
  if(a==='launch'){
-  const job=await api('start',{task:tab,mode:id,selected:[...selected],rating:Number($('rating').value)||null,energy:Number($('energy').value)||null,probe:$('probe').checked,facial:$('facial').checked,device:Number($('device').value)});
+  const job=await api('start',{task:tab,mode:id,selected:[...selected],rating:Number($('rating').value)||null,energy:Number($('energy').value)||null,probe:$('probe').checked,facial:$('facial').checked,optics:$('optics').checked,quick:!!$('quick')?.checked,device:Number($('device').value)});
   progress(job);return
  }
  if(a==='import')return upload();
@@ -272,4 +280,4 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.classList.contains('pick')){if(e.target.checked)selected.add(e.target.value);else selected.delete(e.target.value)}});
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-window.addEventListener('DOMContentLoaded',async()=>{try{await refresh();await switchTab(location.hash==='#motion'?'motion':location.hash==='#seed'?'seed':'passage');poll()}catch(e){stage.textContent=e.message}});
+window.addEventListener('DOMContentLoaded',async()=>{try{await refresh();await switchTab(Object.hasOwn(title,location.hash.slice(1))?location.hash.slice(1):'passage');poll()}catch(e){stage.textContent=e.message}});

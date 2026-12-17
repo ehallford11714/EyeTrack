@@ -15,10 +15,12 @@ class Eye:
     cy: float | None = None
     width: float | None = None
     face: list | None = None
+    optic: dict | None = None
 
 
 class FaceTracker:
     capture_face = False
+    capture_optics = False
     def __init__(self):
         try:
             import mediapipe as mp
@@ -70,6 +72,12 @@ class FaceTracker:
             return Eye("no_iris")
         points=np.array([(p.x*w, p.y*h) for p in face])
         eye=self.features(points,w,h)
+        if self.capture_optics:
+            from optics import observe
+            try:
+                eye.optic=observe(frame,points)
+            except (cv2.error,ValueError,IndexError,FloatingPointError):
+                eye.optic=None
         if self.capture_face and eye.status=="ok":
             from facial import measure
             eye.face=measure(points)

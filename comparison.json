@@ -1,0 +1,7247 @@
+{
+ "hundred": {
+  "readers": 90,
+  "labels": [
+   "dickens",
+   "flytrap",
+   "genome",
+   "northpole"
+  ],
+  "models": {
+   "fixed100_ridge": {
+    "correct": 129,
+    "n": 360,
+    "accuracy": 0.35833,
+    "ci": [
+     0.31944,
+     0.4
+    ],
+    "confusion": [
+     [
+      25,
+      17,
+      23,
+      25
+     ],
+     [
+      25,
+      26,
+      14,
+      25
+     ],
+     [
+      16,
+      18,
+      35,
+      21
+     ],
+     [
+      12,
+      16,
+      19,
+      43
+     ]
+    ],
+    "delta": 0.03889,
+    "delta_ci": [
+     -0.01667,
+     0.09444
+    ]
+   },
+   "fixed100_radial": {
+    "correct": 105,
+    "n": 360,
+    "accuracy": 0.29167,
+    "ci": [
+     0.27222,
+     0.31118
+    ],
+    "confusion": [
+     [
+      2,
+      1,
+      52,
+      35
+     ],
+     [
+      2,
+      1,
+      55,
+      32
+     ],
+     [
+      1,
+      0,
+      60,
+      29
+     ],
+     [
+      0,
+      2,
+      46,
+      42
+     ]
+    ],
+    "delta": -0.02778,
+    "delta_ci": [
+     -0.07222,
+     0.01667
+    ]
+   },
+   "fixed100_centroid": {
+    "correct": 107,
+    "n": 360,
+    "accuracy": 0.29722,
+    "ci": [
+     0.26667,
+     0.33056
+    ],
+    "confusion": [
+     [
+      15,
+      5,
+      36,
+      34
+     ],
+     [
+      16,
+      7,
+      32,
+      35
+     ],
+     [
+      9,
+      5,
+      41,
+      35
+     ],
+     [
+      11,
+      5,
+      30,
+      44
+     ]
+    ],
+    "delta": -0.02222,
+    "delta_ci": [
+     -0.06389,
+     0.02222
+    ]
+   },
+   "fixed_plus100_ridge": {
+    "correct": 122,
+    "n": 360,
+    "accuracy": 0.33889,
+    "ci": [
+     0.29444,
+     0.38056
+    ],
+    "confusion": [
+     [
+      27,
+      19,
+      24,
+      20
+     ],
+     [
+      25,
+      32,
+      14,
+      19
+     ],
+     [
+      22,
+      15,
+      30,
+      23
+     ],
+     [
+      14,
+      19,
+      24,
+      33
+     ]
+    ],
+    "delta": 0.01944,
+    "delta_ci": [
+     -0.03333,
+     0.06951
+    ]
+   },
+   "fixed_plus100_radial": {
+    "correct": 110,
+    "n": 360,
+    "accuracy": 0.30556,
+    "ci": [
+     0.28611,
+     0.32778
+    ],
+    "confusion": [
+     [
+      2,
+      3,
+      49,
+      36
+     ],
+     [
+      1,
+      4,
+      50,
+      35
+     ],
+     [
+      1,
+      2,
+      58,
+      29
+     ],
+     [
+      0,
+      3,
+      41,
+      46
+     ]
+    ],
+    "delta": -0.01389,
+    "delta_ci": [
+     -0.05556,
+     0.03056
+    ]
+   },
+   "fixed_plus100_centroid": {
+    "correct": 112,
+    "n": 360,
+    "accuracy": 0.31111,
+    "ci": [
+     0.28056,
+     0.34167
+    ],
+    "confusion": [
+     [
+      16,
+      6,
+      34,
+      34
+     ],
+     [
+      14,
+      8,
+      36,
+      32
+     ],
+     [
+      10,
+      4,
+      44,
+      32
+     ],
+     [
+      12,
+      6,
+      28,
+      44
+     ]
+    ],
+    "delta": -0.00833,
+    "delta_ci": [
+     -0.05,
+     0.03333
+    ]
+   },
+   "fixed_ordered_ridge": {
+    "correct": 152,
+    "n": 360,
+    "accuracy": 0.42222,
+    "ci": [
+     0.36944,
+     0.475
+    ],
+    "confusion": [
+     [
+      33,
+      20,
+      20,
+      17
+     ],
+     [
+      23,
+      38,
+      11,
+      18
+     ],
+     [
+      18,
+      17,
+      41,
+      14
+     ],
+     [
+      19,
+      15,
+      16,
+      40
+     ]
+    ],
+    "delta": 0.10278,
+    "delta_ci": [
+     0.04167,
+     0.16667
+    ]
+   },
+   "fixed_ordered_radial": {
+    "correct": 124,
+    "n": 360,
+    "accuracy": 0.34444,
+    "ci": [
+     0.31389,
+     0.37778
+    ],
+    "confusion": [
+     [
+      5,
+      5,
+      41,
+      39
+     ],
+     [
+      0,
+      11,
+      40,
+      39
+     ],
+     [
+      1,
+      3,
+      56,
+      30
+     ],
+     [
+      0,
+      3,
+      35,
+      52
+     ]
+    ],
+    "delta": 0.025,
+    "delta_ci": [
+     -0.02222,
+     0.07222
+    ]
+   },
+   "fixed_ordered_centroid": {
+    "correct": 128,
+    "n": 360,
+    "accuracy": 0.35556,
+    "ci": [
+     0.31944,
+     0.39444
+    ],
+    "confusion": [
+     [
+      21,
+      6,
+      30,
+      33
+     ],
+     [
+      14,
+      18,
+      25,
+      33
+     ],
+     [
+      12,
+      7,
+      43,
+      28
+     ],
+     [
+      11,
+      8,
+      25,
+      46
+     ]
+    ],
+    "delta": 0.03611,
+    "delta_ci": [
+     -0.01111,
+     0.08333
+    ]
+   },
+   "full100_ridge": {
+    "correct": 147,
+    "n": 360,
+    "accuracy": 0.40833,
+    "ci": [
+     0.36667,
+     0.45
+    ],
+    "confusion": [
+     [
+      42,
+      20,
+      10,
+      18
+     ],
+     [
+      23,
+      31,
+      17,
+      19
+     ],
+     [
+      14,
+      21,
+      27,
+      28
+     ],
+     [
+      13,
+      12,
+      18,
+      47
+     ]
+    ],
+    "delta": 0.08889,
+    "delta_ci": [
+     0.03056,
+     0.14722
+    ]
+   },
+   "full100_radial": {
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444,
+    "ci": [
+     0.27222,
+     0.31667
+    ],
+    "confusion": [
+     [
+      2,
+      30,
+      42,
+      16
+     ],
+     [
+      2,
+      30,
+      46,
+      12
+     ],
+     [
+      0,
+      23,
+      51,
+      16
+     ],
+     [
+      0,
+      18,
+      49,
+      23
+     ]
+    ],
+    "delta": -0.025,
+    "delta_ci": [
+     -0.06667,
+     0.01667
+    ]
+   },
+   "full100_centroid": {
+    "correct": 116,
+    "n": 360,
+    "accuracy": 0.32222,
+    "ci": [
+     0.29167,
+     0.35556
+    ],
+    "confusion": [
+     [
+      20,
+      31,
+      7,
+      32
+     ],
+     [
+      13,
+      39,
+      6,
+      32
+     ],
+     [
+      10,
+      33,
+      10,
+      37
+     ],
+     [
+      6,
+      27,
+      10,
+      47
+     ]
+    ],
+    "delta": 0.00278,
+    "delta_ci": [
+     -0.04167,
+     0.05
+    ]
+   },
+   "full_ordered_ridge": {
+    "correct": 234,
+    "n": 360,
+    "accuracy": 0.65,
+    "ci": [
+     0.60833,
+     0.69167
+    ],
+    "confusion": [
+     [
+      62,
+      12,
+      10,
+      6
+     ],
+     [
+      7,
+      61,
+      7,
+      15
+     ],
+     [
+      14,
+      11,
+      54,
+      11
+     ],
+     [
+      8,
+      12,
+      13,
+      57
+     ]
+    ],
+    "delta": 0.33056,
+    "delta_ci": [
+     0.275,
+     0.38889
+    ]
+   },
+   "full_ordered_radial": {
+    "correct": 140,
+    "n": 360,
+    "accuracy": 0.38889,
+    "ci": [
+     0.36111,
+     0.41667
+    ],
+    "confusion": [
+     [
+      0,
+      46,
+      35,
+      9
+     ],
+     [
+      0,
+      60,
+      23,
+      7
+     ],
+     [
+      0,
+      24,
+      62,
+      4
+     ],
+     [
+      0,
+      32,
+      40,
+      18
+     ]
+    ],
+    "delta": 0.06944,
+    "delta_ci": [
+     0.02222,
+     0.11667
+    ]
+   },
+   "full_ordered_centroid": {
+    "correct": 155,
+    "n": 360,
+    "accuracy": 0.43056,
+    "ci": [
+     0.38333,
+     0.48056
+    ],
+    "confusion": [
+     [
+      33,
+      24,
+      6,
+      27
+     ],
+     [
+      11,
+      43,
+      5,
+      31
+     ],
+     [
+      5,
+      25,
+      27,
+      33
+     ],
+     [
+      4,
+      29,
+      5,
+      52
+     ]
+    ],
+    "delta": 0.11111,
+    "delta_ci": [
+     0.05556,
+     0.16944
+    ]
+   }
+  },
+  "original": {
+   "correct": 115,
+   "n": 360,
+   "accuracy": 0.31944,
+   "ci": [
+    0.28056,
+    0.35833
+   ],
+   "confusion": [
+    [
+     26,
+     21,
+     22,
+     21
+    ],
+    [
+     19,
+     31,
+     16,
+     24
+    ],
+    [
+     24,
+     16,
+     29,
+     21
+    ],
+    [
+     19,
+     21,
+     21,
+     29
+    ]
+   ]
+  },
+  "features": [
+   {
+    "index": 1,
+    "group": "Horizontal",
+    "feature": "Signed degrees below -19",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 2,
+    "group": "Horizontal",
+    "feature": "Signed degrees -19 to -10",
+    "correct": 105,
+    "n": 360,
+    "accuracy": 0.29167
+   },
+   {
+    "index": 3,
+    "group": "Horizontal",
+    "feature": "Signed degrees -10 to -4",
+    "correct": 102,
+    "n": 360,
+    "accuracy": 0.28333
+   },
+   {
+    "index": 4,
+    "group": "Horizontal",
+    "feature": "Signed degrees -4 to -1",
+    "correct": 94,
+    "n": 360,
+    "accuracy": 0.26111
+   },
+   {
+    "index": 5,
+    "group": "Horizontal",
+    "feature": "Signed degrees -1 to 0",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 6,
+    "group": "Horizontal",
+    "feature": "Signed degrees 0 to 1",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 7,
+    "group": "Horizontal",
+    "feature": "Signed degrees 1 to 2",
+    "correct": 101,
+    "n": 360,
+    "accuracy": 0.28056
+   },
+   {
+    "index": 8,
+    "group": "Horizontal",
+    "feature": "Signed degrees 2 to 3",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 9,
+    "group": "Horizontal",
+    "feature": "Signed degrees 3 to 5",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 10,
+    "group": "Horizontal",
+    "feature": "Signed degrees at least 5",
+    "correct": 94,
+    "n": 360,
+    "accuracy": 0.26111
+   },
+   {
+    "index": 11,
+    "group": "Vertical",
+    "feature": "Signed degrees below -2",
+    "correct": 107,
+    "n": 360,
+    "accuracy": 0.29722
+   },
+   {
+    "index": 12,
+    "group": "Vertical",
+    "feature": "Signed degrees -2 to -1",
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444
+   },
+   {
+    "index": 13,
+    "group": "Vertical",
+    "feature": "Signed degrees -1 to -0.5",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 14,
+    "group": "Vertical",
+    "feature": "Signed degrees -0.5 to -0.25",
+    "correct": 85,
+    "n": 360,
+    "accuracy": 0.23611
+   },
+   {
+    "index": 15,
+    "group": "Vertical",
+    "feature": "Signed degrees -0.25 to -0.1",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 16,
+    "group": "Vertical",
+    "feature": "Signed degrees -0.1 to 0.1",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 17,
+    "group": "Vertical",
+    "feature": "Signed degrees 0.1 to 0.25",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 18,
+    "group": "Vertical",
+    "feature": "Signed degrees 0.25 to 0.5",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 19,
+    "group": "Vertical",
+    "feature": "Signed degrees 0.5 to 1",
+    "correct": 94,
+    "n": 360,
+    "accuracy": 0.26111
+   },
+   {
+    "index": 20,
+    "group": "Vertical",
+    "feature": "Signed degrees at least 1",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 21,
+    "group": "Amplitude",
+    "feature": "Degrees below 0.5",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 22,
+    "group": "Amplitude",
+    "feature": "Degrees 0.5 to 1",
+    "correct": 102,
+    "n": 360,
+    "accuracy": 0.28333
+   },
+   {
+    "index": 23,
+    "group": "Amplitude",
+    "feature": "Degrees 1 to 1.5",
+    "correct": 110,
+    "n": 360,
+    "accuracy": 0.30556
+   },
+   {
+    "index": 24,
+    "group": "Amplitude",
+    "feature": "Degrees 1.5 to 2",
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444
+   },
+   {
+    "index": 25,
+    "group": "Amplitude",
+    "feature": "Degrees 2 to 2.5",
+    "correct": 91,
+    "n": 360,
+    "accuracy": 0.25278
+   },
+   {
+    "index": 26,
+    "group": "Amplitude",
+    "feature": "Degrees 2.5 to 3.5",
+    "correct": 109,
+    "n": 360,
+    "accuracy": 0.30278
+   },
+   {
+    "index": 27,
+    "group": "Amplitude",
+    "feature": "Degrees 3.5 to 5",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 28,
+    "group": "Amplitude",
+    "feature": "Degrees 5 to 9",
+    "correct": 108,
+    "n": 360,
+    "accuracy": 0.3
+   },
+   {
+    "index": 29,
+    "group": "Amplitude",
+    "feature": "Degrees 9 to 18",
+    "correct": 102,
+    "n": 360,
+    "accuracy": 0.28333
+   },
+   {
+    "index": 30,
+    "group": "Amplitude",
+    "feature": "Degrees at least 18",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 31,
+    "group": "Speed",
+    "feature": "Degrees/s below 35",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 32,
+    "group": "Speed",
+    "feature": "Degrees/s 35 to 50",
+    "correct": 107,
+    "n": 360,
+    "accuracy": 0.29722
+   },
+   {
+    "index": 33,
+    "group": "Speed",
+    "feature": "Degrees/s 50 to 65",
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444
+   },
+   {
+    "index": 34,
+    "group": "Speed",
+    "feature": "Degrees/s 65 to 80",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 35,
+    "group": "Speed",
+    "feature": "Degrees/s 80 to 95",
+    "correct": 75,
+    "n": 360,
+    "accuracy": 0.20833
+   },
+   {
+    "index": 36,
+    "group": "Speed",
+    "feature": "Degrees/s 95 to 115",
+    "correct": 104,
+    "n": 360,
+    "accuracy": 0.28889
+   },
+   {
+    "index": 37,
+    "group": "Speed",
+    "feature": "Degrees/s 115 to 140",
+    "correct": 100,
+    "n": 360,
+    "accuracy": 0.27778
+   },
+   {
+    "index": 38,
+    "group": "Speed",
+    "feature": "Degrees/s 140 to 180",
+    "correct": 94,
+    "n": 360,
+    "accuracy": 0.26111
+   },
+   {
+    "index": 39,
+    "group": "Speed",
+    "feature": "Degrees/s 180 to 220",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 40,
+    "group": "Speed",
+    "feature": "Degrees/s at least 220",
+    "correct": 104,
+    "n": 360,
+    "accuracy": 0.28889
+   },
+   {
+    "index": 41,
+    "group": "Movement span",
+    "feature": "Estimated ms below 12",
+    "correct": 88,
+    "n": 360,
+    "accuracy": 0.24444
+   },
+   {
+    "index": 42,
+    "group": "Movement span",
+    "feature": "Estimated ms 12 to 16",
+    "correct": 100,
+    "n": 360,
+    "accuracy": 0.27778
+   },
+   {
+    "index": 43,
+    "group": "Movement span",
+    "feature": "Estimated ms 16 to 20",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 44,
+    "group": "Movement span",
+    "feature": "Estimated ms 20 to 24",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 45,
+    "group": "Movement span",
+    "feature": "Estimated ms 24 to 28",
+    "correct": 100,
+    "n": 360,
+    "accuracy": 0.27778
+   },
+   {
+    "index": 46,
+    "group": "Movement span",
+    "feature": "Estimated ms 28 to 32",
+    "correct": 101,
+    "n": 360,
+    "accuracy": 0.28056
+   },
+   {
+    "index": 47,
+    "group": "Movement span",
+    "feature": "Estimated ms 32 to 40",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 48,
+    "group": "Movement span",
+    "feature": "Estimated ms 40 to 55",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 49,
+    "group": "Movement span",
+    "feature": "Estimated ms 55 to 80",
+    "correct": 104,
+    "n": 360,
+    "accuracy": 0.28889
+   },
+   {
+    "index": 50,
+    "group": "Movement span",
+    "feature": "Estimated ms at least 80",
+    "correct": 89,
+    "n": 360,
+    "accuracy": 0.24722
+   },
+   {
+    "index": 51,
+    "group": "Pause",
+    "feature": "Hold ms below 80",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 52,
+    "group": "Pause",
+    "feature": "Hold ms 80 to 110",
+    "correct": 101,
+    "n": 360,
+    "accuracy": 0.28056
+   },
+   {
+    "index": 53,
+    "group": "Pause",
+    "feature": "Hold ms 110 to 135",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 54,
+    "group": "Pause",
+    "feature": "Hold ms 135 to 160",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 55,
+    "group": "Pause",
+    "feature": "Hold ms 160 to 185",
+    "correct": 89,
+    "n": 360,
+    "accuracy": 0.24722
+   },
+   {
+    "index": 56,
+    "group": "Pause",
+    "feature": "Hold ms 185 to 215",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 57,
+    "group": "Pause",
+    "feature": "Hold ms 215 to 250",
+    "correct": 77,
+    "n": 360,
+    "accuracy": 0.21389
+   },
+   {
+    "index": 58,
+    "group": "Pause",
+    "feature": "Hold ms 250 to 300",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 59,
+    "group": "Pause",
+    "feature": "Hold ms 300 to 400",
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444
+   },
+   {
+    "index": 60,
+    "group": "Pause",
+    "feature": "Hold ms at least 400",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 61,
+    "group": "Retracing",
+    "feature": "Fraction",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 62,
+    "group": "Retracing",
+    "feature": "Median amplitude",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 63,
+    "group": "Retracing",
+    "feature": "Median vertical component",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 64,
+    "group": "Retracing",
+    "feature": "Median speed",
+    "correct": 109,
+    "n": 360,
+    "accuracy": 0.30278
+   },
+   {
+    "index": 65,
+    "group": "Retracing",
+    "feature": "Median movement span",
+    "correct": 94,
+    "n": 360,
+    "accuracy": 0.26111
+   },
+   {
+    "index": 66,
+    "group": "Retracing",
+    "feature": "Median hold before",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 67,
+    "group": "Retracing",
+    "feature": "Median hold after",
+    "correct": 90,
+    "n": 360,
+    "accuracy": 0.25
+   },
+   {
+    "index": 68,
+    "group": "Retracing",
+    "feature": "Median recurrence gap",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 69,
+    "group": "Retracing",
+    "feature": "Forward rebound",
+    "correct": 109,
+    "n": 360,
+    "accuracy": 0.30278
+   },
+   {
+    "index": 70,
+    "group": "Retracing",
+    "feature": "Median rebound size",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 71,
+    "group": "Return sweeps",
+    "feature": "Fraction",
+    "correct": 105,
+    "n": 360,
+    "accuracy": 0.29167
+   },
+   {
+    "index": 72,
+    "group": "Return sweeps",
+    "feature": "Median amplitude",
+    "correct": 106,
+    "n": 360,
+    "accuracy": 0.29444
+   },
+   {
+    "index": 73,
+    "group": "Return sweeps",
+    "feature": "Median vertical component",
+    "correct": 85,
+    "n": 360,
+    "accuracy": 0.23611
+   },
+   {
+    "index": 74,
+    "group": "Return sweeps",
+    "feature": "Median speed",
+    "correct": 82,
+    "n": 360,
+    "accuracy": 0.22778
+   },
+   {
+    "index": 75,
+    "group": "Return sweeps",
+    "feature": "Median movement span",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 76,
+    "group": "Return sweeps",
+    "feature": "Median hold before",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 77,
+    "group": "Return sweeps",
+    "feature": "Median hold after",
+    "correct": 86,
+    "n": 360,
+    "accuracy": 0.23889
+   },
+   {
+    "index": 78,
+    "group": "Return sweeps",
+    "feature": "Median recurrence gap",
+    "correct": 105,
+    "n": 360,
+    "accuracy": 0.29167
+   },
+   {
+    "index": 79,
+    "group": "Return sweeps",
+    "feature": "Forward rebound",
+    "correct": 92,
+    "n": 360,
+    "accuracy": 0.25556
+   },
+   {
+    "index": 80,
+    "group": "Return sweeps",
+    "feature": "Median rebound size",
+    "correct": 92,
+    "n": 360,
+    "accuracy": 0.25556
+   },
+   {
+    "index": 81,
+    "group": "Serial dependence",
+    "feature": "X, lag 1",
+    "correct": 84,
+    "n": 360,
+    "accuracy": 0.23333
+   },
+   {
+    "index": 82,
+    "group": "Serial dependence",
+    "feature": "X, lag 2",
+    "correct": 99,
+    "n": 360,
+    "accuracy": 0.275
+   },
+   {
+    "index": 83,
+    "group": "Serial dependence",
+    "feature": "Y, lag 1",
+    "correct": 88,
+    "n": 360,
+    "accuracy": 0.24444
+   },
+   {
+    "index": 84,
+    "group": "Serial dependence",
+    "feature": "Y, lag 2",
+    "correct": 62,
+    "n": 360,
+    "accuracy": 0.17222
+   },
+   {
+    "index": 85,
+    "group": "Serial dependence",
+    "feature": "Speed, lag 1",
+    "correct": 81,
+    "n": 360,
+    "accuracy": 0.225
+   },
+   {
+    "index": 86,
+    "group": "Serial dependence",
+    "feature": "Speed, lag 2",
+    "correct": 97,
+    "n": 360,
+    "accuracy": 0.26944
+   },
+   {
+    "index": 87,
+    "group": "Serial dependence",
+    "feature": "Amplitude, lag 1",
+    "correct": 91,
+    "n": 360,
+    "accuracy": 0.25278
+   },
+   {
+    "index": 88,
+    "group": "Serial dependence",
+    "feature": "Amplitude, lag 2",
+    "correct": 104,
+    "n": 360,
+    "accuracy": 0.28889
+   },
+   {
+    "index": 89,
+    "group": "Serial dependence",
+    "feature": "Pause, lag 1",
+    "correct": 74,
+    "n": 360,
+    "accuracy": 0.20556
+   },
+   {
+    "index": 90,
+    "group": "Serial dependence",
+    "feature": "Pause, lag 2",
+    "correct": 92,
+    "n": 360,
+    "accuracy": 0.25556
+   },
+   {
+    "index": 91,
+    "group": "Coupling",
+    "feature": "Amplitude and speed",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 92,
+    "group": "Coupling",
+    "feature": "Amplitude and pause",
+    "correct": 89,
+    "n": 360,
+    "accuracy": 0.24722
+   },
+   {
+    "index": 93,
+    "group": "Coupling",
+    "feature": "Speed and pause",
+    "correct": 100,
+    "n": 360,
+    "accuracy": 0.27778
+   },
+   {
+    "index": 94,
+    "group": "Coupling",
+    "feature": "Amplitude and next pause",
+    "correct": 85,
+    "n": 360,
+    "accuracy": 0.23611
+   },
+   {
+    "index": 95,
+    "group": "Coupling",
+    "feature": "Pause and next amplitude",
+    "correct": 93,
+    "n": 360,
+    "accuracy": 0.25833
+   },
+   {
+    "index": 96,
+    "group": "Coupling",
+    "feature": "Opposing X pair",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 97,
+    "group": "Coupling",
+    "feature": "Forward triple",
+    "correct": 96,
+    "n": 360,
+    "accuracy": 0.26667
+   },
+   {
+    "index": 98,
+    "group": "Coupling",
+    "feature": "Forward then back then forward",
+    "correct": 98,
+    "n": 360,
+    "accuracy": 0.27222
+   },
+   {
+    "index": 99,
+    "group": "Coupling",
+    "feature": "Vertical dominance",
+    "correct": 95,
+    "n": 360,
+    "accuracy": 0.26389
+   },
+   {
+    "index": 100,
+    "group": "Coupling",
+    "feature": "Long forward after reversal",
+    "correct": 87,
+    "n": 360,
+    "accuracy": 0.24167
+   }
+  ],
+  "ablation": [
+   {
+    "name": "Horizontal",
+    "without": {
+     "correct": 118,
+     "n": 360,
+     "accuracy": 0.32778,
+     "ci": [
+      0.28611,
+      0.36944
+     ],
+     "confusion": [
+      [
+       26,
+       21,
+       22,
+       21
+      ],
+      [
+       22,
+       30,
+       15,
+       23
+      ],
+      [
+       22,
+       15,
+       31,
+       22
+      ],
+      [
+       16,
+       21,
+       22,
+       31
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.01111,
+     "delta_ci": [
+      -0.00833,
+      0.03056
+     ]
+    }
+   },
+   {
+    "name": "Vertical",
+    "without": {
+     "correct": 127,
+     "n": 360,
+     "accuracy": 0.35278,
+     "ci": [
+      0.31667,
+      0.39167
+     ],
+     "confusion": [
+      [
+       27,
+       20,
+       24,
+       19
+      ],
+      [
+       20,
+       34,
+       15,
+       21
+      ],
+      [
+       20,
+       16,
+       30,
+       24
+      ],
+      [
+       16,
+       17,
+       21,
+       36
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": -0.01389,
+     "delta_ci": [
+      -0.04722,
+      0.01667
+     ]
+    }
+   },
+   {
+    "name": "Amplitude",
+    "without": {
+     "correct": 119,
+     "n": 360,
+     "accuracy": 0.33056,
+     "ci": [
+      0.29167,
+      0.36944
+     ],
+     "confusion": [
+      [
+       26,
+       19,
+       22,
+       23
+      ],
+      [
+       22,
+       30,
+       15,
+       23
+      ],
+      [
+       22,
+       16,
+       31,
+       21
+      ],
+      [
+       13,
+       24,
+       21,
+       32
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.01944,
+      0.03611
+     ]
+    }
+   },
+   {
+    "name": "Speed",
+    "without": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38333
+     ],
+     "confusion": [
+      [
+       28,
+       21,
+       19,
+       22
+      ],
+      [
+       24,
+       33,
+       16,
+       17
+      ],
+      [
+       22,
+       17,
+       25,
+       26
+      ],
+      [
+       13,
+       18,
+       23,
+       36
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.0,
+     "delta_ci": [
+      -0.025,
+      0.025
+     ]
+    }
+   },
+   {
+    "name": "Movement span",
+    "without": {
+     "correct": 120,
+     "n": 360,
+     "accuracy": 0.33333,
+     "ci": [
+      0.29167,
+      0.375
+     ],
+     "confusion": [
+      [
+       25,
+       21,
+       21,
+       23
+      ],
+      [
+       24,
+       32,
+       15,
+       19
+      ],
+      [
+       21,
+       17,
+       28,
+       24
+      ],
+      [
+       14,
+       17,
+       24,
+       35
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.00556,
+     "delta_ci": [
+      -0.01111,
+      0.02222
+     ]
+    }
+   },
+   {
+    "name": "Pause",
+    "without": {
+     "correct": 126,
+     "n": 360,
+     "accuracy": 0.35,
+     "ci": [
+      0.31111,
+      0.38889
+     ],
+     "confusion": [
+      [
+       26,
+       18,
+       27,
+       19
+      ],
+      [
+       18,
+       34,
+       14,
+       24
+      ],
+      [
+       19,
+       16,
+       30,
+       25
+      ],
+      [
+       13,
+       19,
+       22,
+       36
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": -0.01111,
+     "delta_ci": [
+      -0.04167,
+      0.01944
+     ]
+    }
+   },
+   {
+    "name": "Retracing",
+    "without": {
+     "correct": 117,
+     "n": 360,
+     "accuracy": 0.325,
+     "ci": [
+      0.28056,
+      0.36667
+     ],
+     "confusion": [
+      [
+       19,
+       17,
+       29,
+       25
+      ],
+      [
+       24,
+       36,
+       12,
+       18
+      ],
+      [
+       23,
+       17,
+       28,
+       22
+      ],
+      [
+       14,
+       18,
+       24,
+       34
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.01389,
+     "delta_ci": [
+      -0.01667,
+      0.04444
+     ]
+    }
+   },
+   {
+    "name": "Return sweeps",
+    "without": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29722,
+      0.38056
+     ],
+     "confusion": [
+      [
+       26,
+       22,
+       20,
+       22
+      ],
+      [
+       24,
+       30,
+       15,
+       21
+      ],
+      [
+       21,
+       16,
+       32,
+       21
+      ],
+      [
+       14,
+       17,
+       25,
+       34
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.0,
+     "delta_ci": [
+      -0.02778,
+      0.02778
+     ]
+    }
+   },
+   {
+    "name": "Serial dependence",
+    "without": {
+     "correct": 131,
+     "n": 360,
+     "accuracy": 0.36389,
+     "ci": [
+      0.31667,
+      0.41111
+     ],
+     "confusion": [
+      [
+       32,
+       16,
+       21,
+       21
+      ],
+      [
+       22,
+       34,
+       13,
+       21
+      ],
+      [
+       23,
+       15,
+       31,
+       21
+      ],
+      [
+       18,
+       20,
+       18,
+       34
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": -0.025,
+     "delta_ci": [
+      -0.06111,
+      0.00833
+     ]
+    }
+   },
+   {
+    "name": "Coupling",
+    "without": {
+     "correct": 119,
+     "n": 360,
+     "accuracy": 0.33056,
+     "ci": [
+      0.28889,
+      0.37229
+     ],
+     "confusion": [
+      [
+       22,
+       22,
+       23,
+       23
+      ],
+      [
+       21,
+       33,
+       15,
+       21
+      ],
+      [
+       19,
+       17,
+       30,
+       24
+      ],
+      [
+       13,
+       19,
+       24,
+       34
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 122,
+     "n": 360,
+     "accuracy": 0.33889,
+     "ci": [
+      0.29444,
+      0.38056
+     ],
+     "confusion": [
+      [
+       27,
+       19,
+       24,
+       20
+      ],
+      [
+       25,
+       32,
+       14,
+       19
+      ],
+      [
+       22,
+       15,
+       30,
+       23
+      ],
+      [
+       14,
+       19,
+       24,
+       33
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.01389,
+      0.03056
+     ]
+    }
+   }
+  ],
+  "shuffled": {
+   "correct": 90,
+   "n": 360,
+   "accuracy": 0.25,
+   "ci": [
+    0.21104,
+    0.29167
+   ],
+   "confusion": [
+    [
+     19,
+     24,
+     25,
+     22
+    ],
+    [
+     20,
+     25,
+     26,
+     19
+    ],
+    [
+     22,
+     23,
+     25,
+     20
+    ],
+    [
+     26,
+     19,
+     24,
+     21
+    ]
+   ]
+  }
+ },
+ "order": {
+  "fixed": {
+   "progress": {
+    "correct": 179,
+    "n": 360,
+    "accuracy": 0.49722,
+    "ci": [
+     0.45,
+     0.54444
+    ],
+    "confusion": [
+     [
+      35,
+      11,
+      24,
+      20
+     ],
+     [
+      19,
+      43,
+      11,
+      17
+     ],
+     [
+      17,
+      9,
+      54,
+      10
+     ],
+     [
+      18,
+      16,
+      9,
+      47
+     ]
+    ]
+   },
+   "travel": {
+    "correct": 176,
+    "n": 360,
+    "accuracy": 0.48889,
+    "ci": [
+     0.43889,
+     0.53889
+    ],
+    "confusion": [
+     [
+      38,
+      14,
+      18,
+      20
+     ],
+     [
+      17,
+      40,
+      15,
+      18
+     ],
+     [
+      18,
+      12,
+      50,
+      10
+     ],
+     [
+      15,
+      18,
+      9,
+      48
+     ]
+    ]
+   },
+   "cycles": {
+    "correct": 185,
+    "n": 360,
+    "accuracy": 0.51389,
+    "ci": [
+     0.47222,
+     0.55556
+    ],
+    "confusion": [
+     [
+      39,
+      14,
+      21,
+      16
+     ],
+     [
+      10,
+      44,
+      19,
+      17
+     ],
+     [
+      15,
+      16,
+      50,
+      9
+     ],
+     [
+      18,
+      9,
+      11,
+      52
+     ]
+    ]
+   },
+   "sweeps": {
+    "correct": 173,
+    "n": 360,
+    "accuracy": 0.48056,
+    "ci": [
+     0.43333,
+     0.52778
+    ],
+    "confusion": [
+     [
+      43,
+      17,
+      15,
+      15
+     ],
+     [
+      17,
+      40,
+      16,
+      17
+     ],
+     [
+      12,
+      18,
+      43,
+      17
+     ],
+     [
+      18,
+      11,
+      14,
+      47
+     ]
+    ]
+   },
+   "ends": {
+    "correct": 117,
+    "n": 360,
+    "accuracy": 0.325,
+    "ci": [
+     0.275,
+     0.37778
+    ],
+    "confusion": [
+     [
+      31,
+      18,
+      21,
+      20
+     ],
+     [
+      17,
+      35,
+      16,
+      22
+     ],
+     [
+      19,
+      18,
+      23,
+      30
+     ],
+     [
+      13,
+      21,
+      28,
+      28
+     ]
+    ]
+   },
+   "joint": {
+    "correct": 134,
+    "n": 360,
+    "accuracy": 0.37222,
+    "ci": [
+     0.325,
+     0.41944
+    ],
+    "confusion": [
+     [
+      23,
+      19,
+      23,
+      25
+     ],
+     [
+      22,
+      25,
+      13,
+      30
+     ],
+     [
+      22,
+      12,
+      42,
+      14
+     ],
+     [
+      20,
+      11,
+      15,
+      44
+     ]
+    ]
+   },
+   "direction": {
+    "correct": 153,
+    "n": 360,
+    "accuracy": 0.425,
+    "ci": [
+     0.37222,
+     0.47778
+    ],
+    "confusion": [
+     [
+      37,
+      16,
+      15,
+      22
+     ],
+     [
+      23,
+      32,
+      10,
+      25
+     ],
+     [
+      14,
+      18,
+      45,
+      13
+     ],
+     [
+      18,
+      17,
+      16,
+      39
+     ]
+    ]
+   },
+   "vertical": {
+    "correct": 114,
+    "n": 360,
+    "accuracy": 0.31667,
+    "ci": [
+     0.26667,
+     0.36667
+    ],
+    "confusion": [
+     [
+      30,
+      17,
+      21,
+      22
+     ],
+     [
+      19,
+      21,
+      19,
+      31
+     ],
+     [
+      23,
+      19,
+      29,
+      19
+     ],
+     [
+      18,
+      23,
+      15,
+      34
+     ]
+    ]
+   },
+   "short": {
+    "correct": 180,
+    "n": 360,
+    "accuracy": 0.5,
+    "ci": [
+     0.44722,
+     0.55278
+    ],
+    "confusion": [
+     [
+      34,
+      18,
+      21,
+      17
+     ],
+     [
+      19,
+      41,
+      14,
+      16
+     ],
+     [
+      20,
+      11,
+      51,
+      8
+     ],
+     [
+      16,
+      12,
+      8,
+      54
+     ]
+    ]
+   },
+   "long": {
+    "correct": 162,
+    "n": 360,
+    "accuracy": 0.45,
+    "ci": [
+     0.4,
+     0.5
+    ],
+    "confusion": [
+     [
+      35,
+      14,
+      20,
+      21
+     ],
+     [
+      17,
+      36,
+      10,
+      27
+     ],
+     [
+      17,
+      8,
+      47,
+      18
+     ],
+     [
+      13,
+      23,
+      10,
+      44
+     ]
+    ]
+   },
+   "ensemble": {
+    "correct": 182,
+    "n": 360,
+    "accuracy": 0.50556,
+    "ci": [
+     0.45833,
+     0.55278
+    ],
+    "confusion": [
+     [
+      41,
+      11,
+      20,
+      18
+     ],
+     [
+      15,
+      43,
+      10,
+      22
+     ],
+     [
+      19,
+      11,
+      48,
+      12
+     ],
+     [
+      17,
+      13,
+      10,
+      50
+     ]
+    ]
+   }
+  },
+  "full": {
+   "progress": {
+    "correct": 288,
+    "n": 360,
+    "accuracy": 0.8,
+    "ci": [
+     0.75278,
+     0.84167
+    ],
+    "confusion": [
+     [
+      74,
+      7,
+      8,
+      1
+     ],
+     [
+      7,
+      68,
+      9,
+      6
+     ],
+     [
+      4,
+      7,
+      74,
+      5
+     ],
+     [
+      3,
+      10,
+      5,
+      72
+     ]
+    ]
+   },
+   "travel": {
+    "correct": 288,
+    "n": 360,
+    "accuracy": 0.8,
+    "ci": [
+     0.75556,
+     0.84167
+    ],
+    "confusion": [
+     [
+      76,
+      7,
+      6,
+      1
+     ],
+     [
+      7,
+      68,
+      11,
+      4
+     ],
+     [
+      5,
+      8,
+      72,
+      5
+     ],
+     [
+      3,
+      9,
+      6,
+      72
+     ]
+    ]
+   },
+   "cycles": {
+    "correct": 292,
+    "n": 360,
+    "accuracy": 0.81111,
+    "ci": [
+     0.76944,
+     0.85
+    ],
+    "confusion": [
+     [
+      74,
+      7,
+      7,
+      2
+     ],
+     [
+      6,
+      70,
+      9,
+      5
+     ],
+     [
+      5,
+      7,
+      75,
+      3
+     ],
+     [
+      2,
+      8,
+      7,
+      73
+     ]
+    ]
+   },
+   "sweeps": {
+    "correct": 213,
+    "n": 360,
+    "accuracy": 0.59167,
+    "ci": [
+     0.53889,
+     0.64167
+    ],
+    "confusion": [
+     [
+      64,
+      11,
+      12,
+      3
+     ],
+     [
+      13,
+      48,
+      17,
+      12
+     ],
+     [
+      11,
+      17,
+      49,
+      13
+     ],
+     [
+      8,
+      16,
+      14,
+      52
+     ]
+    ]
+   },
+   "ends": {
+    "correct": 132,
+    "n": 360,
+    "accuracy": 0.36667,
+    "ci": [
+     0.31667,
+     0.41674
+    ],
+    "confusion": [
+     [
+      42,
+      16,
+      17,
+      15
+     ],
+     [
+      25,
+      23,
+      20,
+      22
+     ],
+     [
+      21,
+      20,
+      28,
+      21
+     ],
+     [
+      12,
+      17,
+      22,
+      39
+     ]
+    ]
+   },
+   "joint": {
+    "correct": 265,
+    "n": 360,
+    "accuracy": 0.73611,
+    "ci": [
+     0.68889,
+     0.78333
+    ],
+    "confusion": [
+     [
+      76,
+      4,
+      6,
+      4
+     ],
+     [
+      9,
+      54,
+      19,
+      8
+     ],
+     [
+      4,
+      9,
+      69,
+      8
+     ],
+     [
+      8,
+      7,
+      9,
+      66
+     ]
+    ]
+   },
+   "direction": {
+    "correct": 258,
+    "n": 360,
+    "accuracy": 0.71667,
+    "ci": [
+     0.66667,
+     0.76667
+    ],
+    "confusion": [
+     [
+      69,
+      7,
+      7,
+      7
+     ],
+     [
+      11,
+      60,
+      9,
+      10
+     ],
+     [
+      4,
+      9,
+      69,
+      8
+     ],
+     [
+      12,
+      13,
+      5,
+      60
+     ]
+    ]
+   },
+   "vertical": {
+    "correct": 193,
+    "n": 360,
+    "accuracy": 0.53611,
+    "ci": [
+     0.48889,
+     0.58056
+    ],
+    "confusion": [
+     [
+      42,
+      13,
+      13,
+      22
+     ],
+     [
+      19,
+      36,
+      18,
+      17
+     ],
+     [
+      13,
+      9,
+      59,
+      9
+     ],
+     [
+      13,
+      16,
+      5,
+      56
+     ]
+    ]
+   },
+   "short": {
+    "correct": 263,
+    "n": 360,
+    "accuracy": 0.73056,
+    "ci": [
+     0.68333,
+     0.775
+    ],
+    "confusion": [
+     [
+      68,
+      8,
+      11,
+      3
+     ],
+     [
+      12,
+      61,
+      12,
+      5
+     ],
+     [
+      5,
+      8,
+      67,
+      10
+     ],
+     [
+      3,
+      13,
+      7,
+      67
+     ]
+    ]
+   },
+   "long": {
+    "correct": 287,
+    "n": 360,
+    "accuracy": 0.79722,
+    "ci": [
+     0.75,
+     0.84167
+    ],
+    "confusion": [
+     [
+      76,
+      4,
+      7,
+      3
+     ],
+     [
+      10,
+      66,
+      8,
+      6
+     ],
+     [
+      3,
+      8,
+      75,
+      4
+     ],
+     [
+      7,
+      11,
+      2,
+      70
+     ]
+    ]
+   },
+   "ensemble": {
+    "correct": 294,
+    "n": 360,
+    "accuracy": 0.81667,
+    "ci": [
+     0.77222,
+     0.85833
+    ],
+    "confusion": [
+     [
+      76,
+      7,
+      5,
+      2
+     ],
+     [
+      8,
+      68,
+      10,
+      4
+     ],
+     [
+      4,
+      6,
+      76,
+      4
+     ],
+     [
+      4,
+      10,
+      2,
+      74
+     ]
+    ]
+   }
+  }
+ },
+ "lift": {
+  "full": {
+   "correct": 276,
+   "n": 360,
+   "accuracy": 0.76667,
+   "ci": [
+    0.71389,
+    0.81667
+   ],
+   "confusion": [
+    [
+     73,
+     8,
+     5,
+     4
+    ],
+    [
+     11,
+     66,
+     9,
+     4
+    ],
+    [
+     7,
+     7,
+     69,
+     7
+    ],
+    [
+     6,
+     11,
+     5,
+     68
+    ]
+   ]
+  },
+  "fields": {
+   "signed_jump_map": {
+    "single": {
+     "correct": 270,
+     "n": 360,
+     "accuracy": 0.75,
+     "ci": [
+      0.70278,
+      0.79444
+     ],
+     "confusion": [
+      [
+       72,
+       5,
+       8,
+       5
+      ],
+      [
+       7,
+       58,
+       12,
+       13
+      ],
+      [
+       4,
+       5,
+       70,
+       11
+      ],
+      [
+       4,
+       11,
+       5,
+       70
+      ]
+     ]
+    },
+    "without": {
+     "correct": 269,
+     "n": 360,
+     "accuracy": 0.74722,
+     "ci": [
+      0.69444,
+      0.79722
+     ],
+     "confusion": [
+      [
+       69,
+       11,
+       5,
+       5
+      ],
+      [
+       10,
+       63,
+       11,
+       6
+      ],
+      [
+       8,
+       6,
+       69,
+       7
+      ],
+      [
+       6,
+       10,
+       6,
+       68
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": 0.01944,
+     "delta_ci": [
+      0.00833,
+      0.03333
+     ]
+    }
+   },
+   "vertical_excursions": {
+    "single": {
+     "correct": 179,
+     "n": 360,
+     "accuracy": 0.49722,
+     "ci": [
+      0.45,
+      0.54722
+     ],
+     "confusion": [
+      [
+       36,
+       26,
+       15,
+       13
+      ],
+      [
+       29,
+       32,
+       11,
+       18
+      ],
+      [
+       11,
+       9,
+       57,
+       13
+      ],
+      [
+       16,
+       11,
+       9,
+       54
+      ]
+     ]
+    },
+    "without": {
+     "correct": 277,
+     "n": 360,
+     "accuracy": 0.76944,
+     "ci": [
+      0.71667,
+      0.81944
+     ],
+     "confusion": [
+      [
+       73,
+       9,
+       5,
+       3
+      ],
+      [
+       11,
+       63,
+       9,
+       7
+      ],
+      [
+       5,
+       7,
+       72,
+       6
+      ],
+      [
+       6,
+       11,
+       4,
+       69
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": -0.00278,
+     "delta_ci": [
+      -0.02222,
+      0.01667
+     ]
+    }
+   },
+   "resets": {
+    "single": {
+     "correct": 227,
+     "n": 360,
+     "accuracy": 0.63056,
+     "ci": [
+      0.58333,
+      0.67778
+     ],
+     "confusion": [
+      [
+       57,
+       14,
+       8,
+       11
+      ],
+      [
+       18,
+       42,
+       18,
+       12
+      ],
+      [
+       4,
+       7,
+       64,
+       15
+      ],
+      [
+       10,
+       6,
+       10,
+       64
+      ]
+     ]
+    },
+    "without": {
+     "correct": 275,
+     "n": 360,
+     "accuracy": 0.76389,
+     "ci": [
+      0.71111,
+      0.81389
+     ],
+     "confusion": [
+      [
+       72,
+       8,
+       6,
+       4
+      ],
+      [
+       9,
+       67,
+       8,
+       6
+      ],
+      [
+       8,
+       7,
+       68,
+       7
+      ],
+      [
+       5,
+       12,
+       5,
+       68
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": 0.00278,
+     "delta_ci": [
+      -0.01389,
+      0.01944
+     ]
+    }
+   },
+   "sweep_shape": {
+    "single": {
+     "correct": 255,
+     "n": 360,
+     "accuracy": 0.70833,
+     "ci": [
+      0.65556,
+      0.76111
+     ],
+     "confusion": [
+      [
+       68,
+       10,
+       7,
+       5
+      ],
+      [
+       10,
+       62,
+       11,
+       7
+      ],
+      [
+       7,
+       15,
+       60,
+       8
+      ],
+      [
+       7,
+       13,
+       5,
+       65
+      ]
+     ]
+    },
+    "without": {
+     "correct": 281,
+     "n": 360,
+     "accuracy": 0.78056,
+     "ci": [
+      0.72778,
+      0.83056
+     ],
+     "confusion": [
+      [
+       71,
+       10,
+       4,
+       5
+      ],
+      [
+       8,
+       66,
+       12,
+       4
+      ],
+      [
+       6,
+       5,
+       73,
+       6
+      ],
+      [
+       7,
+       8,
+       4,
+       71
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": -0.01389,
+     "delta_ci": [
+      -0.03333,
+      0.00556
+     ]
+    }
+   },
+   "rebound": {
+    "single": {
+     "correct": 221,
+     "n": 360,
+     "accuracy": 0.61389,
+     "ci": [
+      0.55556,
+      0.66944
+     ],
+     "confusion": [
+      [
+       53,
+       12,
+       15,
+       10
+      ],
+      [
+       15,
+       55,
+       9,
+       11
+      ],
+      [
+       11,
+       12,
+       56,
+       11
+      ],
+      [
+       17,
+       11,
+       5,
+       57
+      ]
+     ]
+    },
+    "without": {
+     "correct": 279,
+     "n": 360,
+     "accuracy": 0.775,
+     "ci": [
+      0.72222,
+      0.825
+     ],
+     "confusion": [
+      [
+       76,
+       7,
+       3,
+       4
+      ],
+      [
+       9,
+       64,
+       12,
+       5
+      ],
+      [
+       7,
+       4,
+       71,
+       8
+      ],
+      [
+       7,
+       11,
+       4,
+       68
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": -0.00833,
+     "delta_ci": [
+      -0.0334,
+      0.01667
+     ]
+    }
+   },
+   "speed_timing": {
+    "single": {
+     "correct": 199,
+     "n": 360,
+     "accuracy": 0.55278,
+     "ci": [
+      0.50556,
+      0.6
+     ],
+     "confusion": [
+      [
+       51,
+       17,
+       12,
+       10
+      ],
+      [
+       10,
+       45,
+       20,
+       15
+      ],
+      [
+       10,
+       16,
+       52,
+       12
+      ],
+      [
+       7,
+       17,
+       15,
+       51
+      ]
+     ]
+    },
+    "without": {
+     "correct": 271,
+     "n": 360,
+     "accuracy": 0.75278,
+     "ci": [
+      0.7,
+      0.80278
+     ],
+     "confusion": [
+      [
+       72,
+       9,
+       5,
+       4
+      ],
+      [
+       12,
+       63,
+       11,
+       4
+      ],
+      [
+       8,
+       7,
+       68,
+       7
+      ],
+      [
+       7,
+       11,
+       4,
+       68
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": 0.01389,
+     "delta_ci": [
+      -0.00285,
+      0.03056
+     ]
+    }
+   },
+   "axis_histograms": {
+    "single": {
+     "correct": 259,
+     "n": 360,
+     "accuracy": 0.71944,
+     "ci": [
+      0.66944,
+      0.76944
+     ],
+     "confusion": [
+      [
+       67,
+       12,
+       5,
+       6
+      ],
+      [
+       12,
+       59,
+       11,
+       8
+      ],
+      [
+       9,
+       6,
+       68,
+       7
+      ],
+      [
+       8,
+       12,
+       5,
+       65
+      ]
+     ]
+    },
+    "without": {
+     "correct": 272,
+     "n": 360,
+     "accuracy": 0.75556,
+     "ci": [
+      0.70278,
+      0.80556
+     ],
+     "confusion": [
+      [
+       69,
+       10,
+       5,
+       6
+      ],
+      [
+       7,
+       68,
+       9,
+       6
+      ],
+      [
+       7,
+       7,
+       67,
+       9
+      ],
+      [
+       7,
+       9,
+       6,
+       68
+      ]
+     ]
+    },
+    "contribution": {
+     "correct": 276,
+     "n": 360,
+     "accuracy": 0.76667,
+     "ci": [
+      0.71389,
+      0.81667
+     ],
+     "confusion": [
+      [
+       73,
+       8,
+       5,
+       4
+      ],
+      [
+       11,
+       66,
+       9,
+       4
+      ],
+      [
+       7,
+       7,
+       69,
+       7
+      ],
+      [
+       6,
+       11,
+       5,
+       68
+      ]
+     ],
+     "delta": 0.01111,
+     "delta_ci": [
+      -0.01111,
+      0.03333
+     ]
+    }
+   }
+  },
+  "earlier_ensemble": {
+   "correct": 285,
+   "n": 360,
+   "accuracy": 0.79167,
+   "ci": [
+    0.74444,
+    0.83333
+   ],
+   "confusion": [
+    [
+     78,
+     6,
+     4,
+     2
+    ],
+    [
+     10,
+     61,
+     15,
+     4
+    ],
+    [
+     6,
+     7,
+     74,
+     3
+    ],
+    [
+     5,
+     10,
+     3,
+     72
+    ]
+   ]
+  },
+  "paired_change": {
+   "correct": 276,
+   "n": 360,
+   "accuracy": 0.76667,
+   "ci": [
+    0.71389,
+    0.81667
+   ],
+   "confusion": [
+    [
+     73,
+     8,
+     5,
+     4
+    ],
+    [
+     11,
+     66,
+     9,
+     4
+    ],
+    [
+     7,
+     7,
+     69,
+     7
+    ],
+    [
+     6,
+     11,
+     5,
+     68
+    ]
+   ],
+   "delta": -0.025,
+   "delta_ci": [
+    -0.06667,
+    0.01389
+   ]
+  },
+  "blend": {
+   "correct": 290,
+   "n": 360,
+   "accuracy": 0.80556,
+   "ci": [
+    0.75833,
+    0.85
+   ],
+   "confusion": [
+    [
+     77,
+     5,
+     5,
+     3
+    ],
+    [
+     10,
+     69,
+     8,
+     3
+    ],
+    [
+     4,
+     7,
+     75,
+     4
+    ],
+    [
+     7,
+     10,
+     4,
+     69
+    ]
+   ],
+   "delta": 0.01389,
+   "delta_ci": [
+    -0.01667,
+    0.04444
+   ]
+  },
+  "without_vertical_resets": {
+   "correct": 269,
+   "n": 360,
+   "accuracy": 0.74722,
+   "ci": [
+    0.69444,
+    0.79451
+   ],
+   "confusion": [
+    [
+     68,
+     9,
+     10,
+     3
+    ],
+    [
+     10,
+     62,
+     9,
+     9
+    ],
+    [
+     8,
+     6,
+     71,
+     5
+    ],
+    [
+     7,
+     13,
+     2,
+     68
+    ]
+   ],
+   "delta": -0.01944,
+   "delta_ci": [
+    -0.04722,
+    0.00556
+   ]
+  },
+  "fixed": {
+   "correct": 145,
+   "n": 360,
+   "accuracy": 0.40278,
+   "ci": [
+    0.35556,
+    0.44722
+   ],
+   "confusion": [
+    [
+     40,
+     11,
+     16,
+     23
+    ],
+    [
+     13,
+     37,
+     20,
+     20
+    ],
+    [
+     16,
+     23,
+     37,
+     14
+    ],
+    [
+     22,
+     19,
+     18,
+     31
+    ]
+   ]
+  },
+  "spread": {
+   "correct": 194,
+   "n": 360,
+   "accuracy": 0.53889,
+   "ci": [
+    0.48889,
+    0.58611
+   ],
+   "confusion": [
+    [
+     60,
+     11,
+     9,
+     10
+    ],
+    [
+     14,
+     34,
+     20,
+     22
+    ],
+    [
+     13,
+     8,
+     48,
+     21
+    ],
+    [
+     9,
+     14,
+     15,
+     52
+    ]
+   ]
+  },
+  "shuffled": {
+   "correct": 126,
+   "n": 360,
+   "accuracy": 0.35,
+   "ci": [
+    0.30278,
+    0.39444
+   ],
+   "confusion": [
+    [
+     28,
+     20,
+     22,
+     20
+    ],
+    [
+     20,
+     36,
+     19,
+     15
+    ],
+    [
+     12,
+     26,
+     25,
+     27
+    ],
+    [
+     16,
+     18,
+     19,
+     37
+    ]
+   ]
+  }
+ },
+ "engine": {
+  "full": {
+   "average": {
+    "correct": 293,
+    "n": 360,
+    "accuracy": 0.81389,
+    "ci": [
+     0.76667,
+     0.85833
+    ],
+    "confusion": [
+     [
+      75,
+      7,
+      4,
+      4
+     ],
+     [
+      6,
+      73,
+      8,
+      3
+     ],
+     [
+      8,
+      4,
+      75,
+      3
+     ],
+     [
+      4,
+      12,
+      4,
+      70
+     ]
+    ]
+   },
+   "combined": {
+    "correct": 297,
+    "n": 360,
+    "accuracy": 0.825,
+    "ci": [
+     0.78056,
+     0.86667
+    ],
+    "confusion": [
+     [
+      76,
+      6,
+      5,
+      3
+     ],
+     [
+      4,
+      77,
+      8,
+      1
+     ],
+     [
+      8,
+      5,
+      74,
+      3
+     ],
+     [
+      3,
+      13,
+      4,
+      70
+     ]
+    ]
+   },
+   "coverage": [
+    {
+     "coverage": 100,
+     "called": 360,
+     "correct": 293,
+     "accuracy": 0.81389,
+     "threshold": 0.000473
+    },
+    {
+     "coverage": 90,
+     "called": 324,
+     "correct": 282,
+     "accuracy": 0.87037,
+     "threshold": 0.051776
+    },
+    {
+     "coverage": 80,
+     "called": 288,
+     "correct": 258,
+     "accuracy": 0.89583,
+     "threshold": 0.09565
+    },
+    {
+     "coverage": 70,
+     "called": 252,
+     "correct": 232,
+     "accuracy": 0.92063,
+     "threshold": 0.144371
+    },
+    {
+     "coverage": 60,
+     "called": 216,
+     "correct": 205,
+     "accuracy": 0.94907,
+     "threshold": 0.190693
+    },
+    {
+     "coverage": 50,
+     "called": 180,
+     "correct": 174,
+     "accuracy": 0.96667,
+     "threshold": 0.243252
+    }
+   ],
+   "effects": {
+    "joint_sweeps": {
+     "alone": {
+      "correct": 284,
+      "n": 360,
+      "accuracy": 0.78889,
+      "ci": [
+       0.74167,
+       0.83333
+      ],
+      "confusion": [
+       [
+        75,
+        5,
+        7,
+        3
+       ],
+       [
+        7,
+        66,
+        10,
+        7
+       ],
+       [
+        7,
+        8,
+        70,
+        5
+       ],
+       [
+        3,
+        11,
+        3,
+        73
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00833,
+      "delta_ci": [
+       -0.01944,
+       0.00278
+      ]
+     }
+    },
+    "joint_arc": {
+     "alone": {
+      "correct": 287,
+      "n": 360,
+      "accuracy": 0.79722,
+      "ci": [
+       0.75278,
+       0.84167
+      ],
+      "confusion": [
+       [
+        77,
+        3,
+        6,
+        4
+       ],
+       [
+        8,
+        69,
+        10,
+        3
+       ],
+       [
+        8,
+        8,
+        67,
+        7
+       ],
+       [
+        4,
+        10,
+        2,
+        74
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00833,
+      "delta_ci": [
+       -0.01944,
+       0.00278
+      ]
+     }
+    },
+    "joint_event": {
+     "alone": {
+      "correct": 278,
+      "n": 360,
+      "accuracy": 0.77222,
+      "ci": [
+       0.72222,
+       0.82222
+      ],
+      "confusion": [
+       [
+        76,
+        7,
+        5,
+        2
+       ],
+       [
+        7,
+        66,
+        12,
+        5
+       ],
+       [
+        4,
+        11,
+        67,
+        8
+       ],
+       [
+        4,
+        12,
+        5,
+        69
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.025,
+       0.0
+      ]
+     }
+    },
+    "local_direction": {
+     "alone": {
+      "correct": 279,
+      "n": 360,
+      "accuracy": 0.775,
+      "ci": [
+       0.725,
+       0.82222
+      ],
+      "confusion": [
+       [
+        71,
+        8,
+        6,
+        5
+       ],
+       [
+        6,
+        69,
+        7,
+        8
+       ],
+       [
+        5,
+        6,
+        72,
+        7
+       ],
+       [
+        9,
+        9,
+        5,
+        67
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00556,
+      "delta_ci": [
+       -0.01389,
+       0.0
+      ]
+     }
+    },
+    "forward_progress": {
+     "alone": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76389,
+       0.86111
+      ],
+      "confusion": [
+       [
+        75,
+        8,
+        5,
+        2
+       ],
+       [
+        7,
+        72,
+        8,
+        3
+       ],
+       [
+        8,
+        3,
+        75,
+        4
+       ],
+       [
+        5,
+        11,
+        3,
+        71
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00278,
+      "delta_ci": [
+       -0.01389,
+       0.00556
+      ]
+     }
+    },
+    "motion_pairs": {
+     "alone": {
+      "correct": 239,
+      "n": 360,
+      "accuracy": 0.66389,
+      "ci": [
+       0.61667,
+       0.71111
+      ],
+      "confusion": [
+       [
+        56,
+        9,
+        13,
+        12
+       ],
+       [
+        16,
+        50,
+        14,
+        10
+       ],
+       [
+        8,
+        8,
+        68,
+        6
+       ],
+       [
+        9,
+        9,
+        7,
+        65
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": 0.0,
+      "delta_ci": [
+       -0.01389,
+       0.01667
+      ]
+     }
+    },
+    "relative_tempo": {
+     "alone": {
+      "correct": 232,
+      "n": 360,
+      "accuracy": 0.64444,
+      "ci": [
+       0.59167,
+       0.69722
+      ],
+      "confusion": [
+       [
+        57,
+        13,
+        12,
+        8
+       ],
+       [
+        8,
+        60,
+        11,
+        11
+       ],
+       [
+        11,
+        18,
+        53,
+        8
+       ],
+       [
+        6,
+        14,
+        8,
+        62
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00833,
+      "delta_ci": [
+       -0.02222,
+       0.00278
+      ]
+     }
+    },
+    "between_sweeps": {
+     "alone": {
+      "correct": 251,
+      "n": 360,
+      "accuracy": 0.69722,
+      "ci": [
+       0.64722,
+       0.74444
+      ],
+      "confusion": [
+       [
+        63,
+        11,
+        8,
+        8
+       ],
+       [
+        13,
+        61,
+        8,
+        8
+       ],
+       [
+        5,
+        8,
+        67,
+        10
+       ],
+       [
+        7,
+        13,
+        10,
+        60
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00278,
+      "delta_ci": [
+       -0.01389,
+       0.00833
+      ]
+     }
+    },
+    "sweep_profile": {
+     "alone": {
+      "correct": 267,
+      "n": 360,
+      "accuracy": 0.74167,
+      "ci": [
+       0.69167,
+       0.79167
+      ],
+      "confusion": [
+       [
+        68,
+        9,
+        5,
+        8
+       ],
+       [
+        8,
+        65,
+        8,
+        9
+       ],
+       [
+        6,
+        10,
+        68,
+        6
+       ],
+       [
+        7,
+        10,
+        7,
+        66
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.02222,
+       -0.00278
+      ]
+     }
+    },
+    "fine_progress": {
+     "alone": {
+      "correct": 276,
+      "n": 360,
+      "accuracy": 0.76667,
+      "ci": [
+       0.72222,
+       0.80833
+      ],
+      "confusion": [
+       [
+        66,
+        11,
+        6,
+        7
+       ],
+       [
+        6,
+        72,
+        6,
+        6
+       ],
+       [
+        6,
+        6,
+        73,
+        5
+       ],
+       [
+        7,
+        8,
+        10,
+        65
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 293,
+      "n": 360,
+      "accuracy": 0.81389,
+      "ci": [
+       0.76667,
+       0.85833
+      ],
+      "confusion": [
+       [
+        75,
+        7,
+        4,
+        4
+       ],
+       [
+        6,
+        73,
+        8,
+        3
+       ],
+       [
+        8,
+        4,
+        75,
+        3
+       ],
+       [
+        4,
+        12,
+        4,
+        70
+       ]
+      ],
+      "delta": -0.00833,
+      "delta_ci": [
+       -0.01944,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "fixed": {
+   "average": {
+    "correct": 190,
+    "n": 360,
+    "accuracy": 0.52778,
+    "ci": [
+     0.48056,
+     0.575
+    ],
+    "confusion": [
+     [
+      44,
+      14,
+      16,
+      16
+     ],
+     [
+      11,
+      47,
+      14,
+      18
+     ],
+     [
+      18,
+      12,
+      49,
+      11
+     ],
+     [
+      11,
+      18,
+      11,
+      50
+     ]
+    ]
+   },
+   "combined": {
+    "correct": 184,
+    "n": 360,
+    "accuracy": 0.51111,
+    "ci": [
+     0.46382,
+     0.56111
+    ],
+    "confusion": [
+     [
+      44,
+      15,
+      15,
+      16
+     ],
+     [
+      12,
+      47,
+      10,
+      21
+     ],
+     [
+      18,
+      13,
+      46,
+      13
+     ],
+     [
+      9,
+      20,
+      14,
+      47
+     ]
+    ]
+   },
+   "coverage": [
+    {
+     "coverage": 100,
+     "called": 360,
+     "correct": 190,
+     "accuracy": 0.52778,
+     "threshold": 0.00029
+    },
+    {
+     "coverage": 90,
+     "called": 324,
+     "correct": 179,
+     "accuracy": 0.55247,
+     "threshold": 0.020432
+    },
+    {
+     "coverage": 80,
+     "called": 288,
+     "correct": 165,
+     "accuracy": 0.57292,
+     "threshold": 0.040128
+    },
+    {
+     "coverage": 70,
+     "called": 252,
+     "correct": 147,
+     "accuracy": 0.58333,
+     "threshold": 0.062077
+    },
+    {
+     "coverage": 60,
+     "called": 216,
+     "correct": 128,
+     "accuracy": 0.59259,
+     "threshold": 0.07964
+    },
+    {
+     "coverage": 50,
+     "called": 180,
+     "correct": 110,
+     "accuracy": 0.61111,
+     "threshold": 0.099304
+    }
+   ],
+   "effects": {
+    "joint_sweeps": {
+     "alone": {
+      "correct": 186,
+      "n": 360,
+      "accuracy": 0.51667,
+      "ci": [
+       0.47215,
+       0.56389
+      ],
+      "confusion": [
+       [
+        45,
+        13,
+        16,
+        16
+       ],
+       [
+        15,
+        38,
+        19,
+        18
+       ],
+       [
+        19,
+        12,
+        48,
+        11
+       ],
+       [
+        10,
+        17,
+        8,
+        55
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.02778,
+       0.00278
+      ]
+     }
+    },
+    "joint_arc": {
+     "alone": {
+      "correct": 176,
+      "n": 360,
+      "accuracy": 0.48889,
+      "ci": [
+       0.43611,
+       0.54167
+      ],
+      "confusion": [
+       [
+        38,
+        14,
+        20,
+        18
+       ],
+       [
+        15,
+        40,
+        16,
+        19
+       ],
+       [
+        16,
+        12,
+        49,
+        13
+       ],
+       [
+        13,
+        14,
+        14,
+        49
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.00833,
+      "delta_ci": [
+       -0.02222,
+       0.00556
+      ]
+     }
+    },
+    "joint_event": {
+     "alone": {
+      "correct": 173,
+      "n": 360,
+      "accuracy": 0.48056,
+      "ci": [
+       0.43056,
+       0.52778
+      ],
+      "confusion": [
+       [
+        40,
+        15,
+        20,
+        15
+       ],
+       [
+        18,
+        37,
+        16,
+        19
+       ],
+       [
+        22,
+        11,
+        45,
+        12
+       ],
+       [
+        10,
+        17,
+        12,
+        51
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.02778,
+       0.00278
+      ]
+     }
+    },
+    "local_direction": {
+     "alone": {
+      "correct": 162,
+      "n": 360,
+      "accuracy": 0.45,
+      "ci": [
+       0.40278,
+       0.49444
+      ],
+      "confusion": [
+       [
+        37,
+        15,
+        21,
+        17
+       ],
+       [
+        12,
+        47,
+        14,
+        17
+       ],
+       [
+        25,
+        13,
+        40,
+        12
+       ],
+       [
+        13,
+        18,
+        21,
+        38
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.02778,
+       0.00556
+      ]
+     }
+    },
+    "forward_progress": {
+     "alone": {
+      "correct": 181,
+      "n": 360,
+      "accuracy": 0.50278,
+      "ci": [
+       0.45278,
+       0.55278
+      ],
+      "confusion": [
+       [
+        40,
+        12,
+        17,
+        21
+       ],
+       [
+        16,
+        39,
+        18,
+        17
+       ],
+       [
+        18,
+        12,
+        51,
+        9
+       ],
+       [
+        13,
+        17,
+        9,
+        51
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01389,
+      "delta_ci": [
+       -0.03611,
+       0.00833
+      ]
+     }
+    },
+    "motion_pairs": {
+     "alone": {
+      "correct": 147,
+      "n": 360,
+      "accuracy": 0.40833,
+      "ci": [
+       0.35556,
+       0.45833
+      ],
+      "confusion": [
+       [
+        34,
+        18,
+        20,
+        18
+       ],
+       [
+        14,
+        41,
+        19,
+        16
+       ],
+       [
+        22,
+        12,
+        37,
+        19
+       ],
+       [
+        15,
+        22,
+        18,
+        35
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": 0.01944,
+      "delta_ci": [
+       0.0,
+       0.04167
+      ]
+     }
+    },
+    "relative_tempo": {
+     "alone": {
+      "correct": 136,
+      "n": 360,
+      "accuracy": 0.37778,
+      "ci": [
+       0.33056,
+       0.42778
+      ],
+      "confusion": [
+       [
+        38,
+        18,
+        15,
+        19
+       ],
+       [
+        14,
+        33,
+        14,
+        29
+       ],
+       [
+        16,
+        20,
+        33,
+        21
+       ],
+       [
+        16,
+        26,
+        16,
+        32
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.03333,
+       0.01111
+      ]
+     }
+    },
+    "between_sweeps": {
+     "alone": {
+      "correct": 128,
+      "n": 360,
+      "accuracy": 0.35556,
+      "ci": [
+       0.30833,
+       0.4
+      ],
+      "confusion": [
+       [
+        33,
+        19,
+        14,
+        24
+       ],
+       [
+        16,
+        28,
+        18,
+        28
+       ],
+       [
+        13,
+        12,
+        45,
+        20
+       ],
+       [
+        18,
+        29,
+        21,
+        22
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": 0.00278,
+      "delta_ci": [
+       -0.02222,
+       0.03056
+      ]
+     }
+    },
+    "sweep_profile": {
+     "alone": {
+      "correct": 171,
+      "n": 360,
+      "accuracy": 0.475,
+      "ci": [
+       0.425,
+       0.52222
+      ],
+      "confusion": [
+       [
+        43,
+        18,
+        17,
+        12
+       ],
+       [
+        12,
+        45,
+        14,
+        19
+       ],
+       [
+        19,
+        15,
+        39,
+        17
+       ],
+       [
+        12,
+        18,
+        16,
+        44
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": -0.01111,
+      "delta_ci": [
+       -0.03056,
+       0.00833
+      ]
+     }
+    },
+    "fine_progress": {
+     "alone": {
+      "correct": 145,
+      "n": 360,
+      "accuracy": 0.40278,
+      "ci": [
+       0.35833,
+       0.44722
+      ],
+      "confusion": [
+       [
+        31,
+        22,
+        17,
+        20
+       ],
+       [
+        22,
+        34,
+        15,
+        19
+       ],
+       [
+        19,
+        13,
+        41,
+        17
+       ],
+       [
+        14,
+        22,
+        15,
+        39
+       ]
+      ]
+     },
+     "gain": {
+      "correct": 190,
+      "n": 360,
+      "accuracy": 0.52778,
+      "ci": [
+       0.48056,
+       0.575
+      ],
+      "confusion": [
+       [
+        44,
+        14,
+        16,
+        16
+       ],
+       [
+        11,
+        47,
+        14,
+        18
+       ],
+       [
+        18,
+        12,
+        49,
+        11
+       ],
+       [
+        11,
+        18,
+        11,
+        50
+       ]
+      ],
+      "delta": 0.0,
+      "delta_ci": [
+       -0.01667,
+       0.01667
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rhythm": {
+  "extent": {
+   "correct": 183,
+   "n": 360,
+   "accuracy": 0.50833,
+   "ci": [
+    0.46389,
+    0.55278
+   ],
+   "confusion": [
+    [
+     59,
+     9,
+     7,
+     15
+    ],
+    [
+     13,
+     53,
+     13,
+     11
+    ],
+    [
+     15,
+     33,
+     19,
+     23
+    ],
+    [
+     19,
+     14,
+     5,
+     52
+    ]
+   ]
+  },
+  "return_order": {
+   "correct": 240,
+   "n": 360,
+   "accuracy": 0.66667,
+   "ci": [
+    0.61111,
+    0.71944
+   ],
+   "confusion": [
+    [
+     61,
+     10,
+     11,
+     8
+    ],
+    [
+     5,
+     63,
+     8,
+     14
+    ],
+    [
+     11,
+     11,
+     56,
+     12
+    ],
+    [
+     8,
+     14,
+     8,
+     60
+    ]
+   ]
+  },
+  "jump_progress": {
+   "correct": 291,
+   "n": 360,
+   "accuracy": 0.80833,
+   "ci": [
+    0.75833,
+    0.85556
+   ],
+   "confusion": [
+    [
+     75,
+     7,
+     5,
+     3
+    ],
+    [
+     5,
+     70,
+     7,
+     8
+    ],
+    [
+     5,
+     4,
+     76,
+     5
+    ],
+    [
+     5,
+     11,
+     4,
+     70
+    ]
+   ]
+  },
+  "travel_order": {
+   "correct": 290,
+   "n": 360,
+   "accuracy": 0.80556,
+   "ci": [
+    0.75833,
+    0.85278
+   ],
+   "confusion": [
+    [
+     75,
+     6,
+     5,
+     4
+    ],
+    [
+     4,
+     72,
+     6,
+     8
+    ],
+    [
+     8,
+     3,
+     74,
+     5
+    ],
+    [
+     6,
+     11,
+     4,
+     69
+    ]
+   ]
+  },
+  "read_ahead": {
+   "correct": 294,
+   "n": 360,
+   "accuracy": 0.81667,
+   "ci": [
+    0.76667,
+    0.86389
+   ],
+   "confusion": [
+    [
+     78,
+     6,
+     4,
+     2
+    ],
+    [
+     4,
+     70,
+     10,
+     6
+    ],
+    [
+     9,
+     2,
+     76,
+     3
+    ],
+    [
+     3,
+     12,
+     5,
+     70
+    ]
+   ]
+  },
+  "return_timing": {
+   "correct": 258,
+   "n": 360,
+   "accuracy": 0.71667,
+   "ci": [
+    0.66389,
+    0.76667
+   ],
+   "confusion": [
+    [
+     67,
+     11,
+     5,
+     7
+    ],
+    [
+     8,
+     60,
+     14,
+     8
+    ],
+    [
+     4,
+     12,
+     67,
+     7
+    ],
+    [
+     8,
+     12,
+     6,
+     64
+    ]
+   ]
+  },
+  "stage_counts": {
+   "correct": 278,
+   "n": 360,
+   "accuracy": 0.77222,
+   "ci": [
+    0.725,
+    0.81667
+   ],
+   "confusion": [
+    [
+     79,
+     6,
+     1,
+     4
+    ],
+    [
+     9,
+     64,
+     8,
+     9
+    ],
+    [
+     6,
+     9,
+     65,
+     10
+    ],
+    [
+     6,
+     11,
+     3,
+     70
+    ]
+   ]
+  },
+  "timed": {
+   "correct": 287,
+   "n": 360,
+   "accuracy": 0.79722,
+   "ci": [
+    0.75,
+    0.84167
+   ],
+   "confusion": [
+    [
+     75,
+     7,
+     5,
+     3
+    ],
+    [
+     7,
+     72,
+     8,
+     3
+    ],
+    [
+     8,
+     5,
+     72,
+     5
+    ],
+    [
+     5,
+     13,
+     4,
+     68
+    ]
+   ]
+  },
+  "joint": {
+   "correct": 287,
+   "n": 360,
+   "accuracy": 0.79722,
+   "ci": [
+    0.75,
+    0.84167
+   ],
+   "confusion": [
+    [
+     78,
+     5,
+     4,
+     3
+    ],
+    [
+     9,
+     70,
+     5,
+     6
+    ],
+    [
+     6,
+     9,
+     71,
+     4
+    ],
+    [
+     6,
+     13,
+     3,
+     68
+    ]
+   ]
+  },
+  "mean": {
+   "correct": 290,
+   "n": 360,
+   "accuracy": 0.80556,
+   "ci": [
+    0.76111,
+    0.84444
+   ],
+   "confusion": [
+    [
+     77,
+     6,
+     3,
+     4
+    ],
+    [
+     6,
+     74,
+     6,
+     4
+    ],
+    [
+     7,
+     7,
+     69,
+     7
+    ],
+    [
+     5,
+     12,
+     3,
+     70
+    ]
+   ]
+  }
+ },
+ "validation": {
+  "full": {
+   "all": {
+    "correct": 297,
+    "n": 360,
+    "accuracy": 0.825,
+    "ci": [
+     0.78056,
+     0.86667
+    ],
+    "confusion": [
+     [
+      76,
+      6,
+      5,
+      3
+     ],
+     [
+      4,
+      77,
+      8,
+      1
+     ],
+     [
+      8,
+      5,
+      74,
+      3
+     ],
+     [
+      3,
+      13,
+      4,
+      70
+     ]
+    ]
+   },
+   "selective": {
+    "correct": 231,
+    "called": 252,
+    "total": 360,
+    "accuracy": 0.91667,
+    "coverage": 0.7,
+    "ci": [
+     0.87398,
+     0.95307
+    ],
+    "by_class": [
+     {
+      "called": 68,
+      "correct": 62
+     },
+     {
+      "called": 54,
+      "correct": 49
+     },
+     {
+      "called": 64,
+      "correct": 60
+     },
+     {
+      "called": 66,
+      "correct": 60
+     }
+    ]
+   },
+   "effects": {
+    "joint_sweeps": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.0,
+     "delta_ci": [
+      -0.01111,
+      0.01111
+     ]
+    },
+    "joint_arc": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00556,
+     "delta_ci": [
+      0.0,
+      0.01389
+     ]
+    },
+    "joint_event": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.0,
+     "delta_ci": [
+      -0.00833,
+      0.00833
+     ]
+    },
+    "local_direction": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00278,
+     "delta_ci": [
+      -0.00556,
+      0.01111
+     ]
+    },
+    "forward_progress": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.00278,
+      0.02222
+     ]
+    },
+    "motion_pairs": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.01111,
+     "delta_ci": [
+      -0.00278,
+      0.02778
+     ]
+    },
+    "relative_tempo": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00556,
+     "delta_ci": [
+      -0.01389,
+      0.025
+     ]
+    },
+    "between_sweeps": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.00833,
+      0.025
+     ]
+    },
+    "sweep_profile": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": -0.00556,
+     "delta_ci": [
+      -0.01667,
+      0.00556
+     ]
+    },
+    "fine_progress": {
+     "correct": 297,
+     "n": 360,
+     "accuracy": 0.825,
+     "ci": [
+      0.78056,
+      0.86667
+     ],
+     "confusion": [
+      [
+       76,
+       6,
+       5,
+       3
+      ],
+      [
+       4,
+       77,
+       8,
+       1
+      ],
+      [
+       8,
+       5,
+       74,
+       3
+      ],
+      [
+       3,
+       13,
+       4,
+       70
+      ]
+     ],
+     "delta": 0.00278,
+     "delta_ci": [
+      -0.00556,
+      0.01111
+     ]
+    }
+   },
+   "thresholds": [
+    0.14020112602405446,
+    0.14784812363479802,
+    0.14929098880656907,
+    0.15087035430023105,
+    0.17287144355039996
+   ],
+   "cutoff": 0.18583360700756538
+  },
+  "fixed": {
+   "all": {
+    "correct": 184,
+    "n": 360,
+    "accuracy": 0.51111,
+    "ci": [
+     0.46382,
+     0.56111
+    ],
+    "confusion": [
+     [
+      44,
+      15,
+      15,
+      16
+     ],
+     [
+      12,
+      47,
+      10,
+      21
+     ],
+     [
+      18,
+      13,
+      46,
+      13
+     ],
+     [
+      9,
+      20,
+      14,
+      47
+     ]
+    ]
+   },
+   "selective": {
+    "correct": 146,
+    "called": 255,
+    "total": 360,
+    "accuracy": 0.57255,
+    "coverage": 0.70833,
+    "ci": [
+     0.51587,
+     0.62879
+    ],
+    "by_class": [
+     {
+      "called": 62,
+      "correct": 34
+     },
+     {
+      "called": 58,
+      "correct": 33
+     },
+     {
+      "called": 66,
+      "correct": 38
+     },
+     {
+      "called": 69,
+      "correct": 41
+     }
+    ]
+   },
+   "effects": {
+    "joint_sweeps": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.00278,
+     "delta_ci": [
+      -0.00833,
+      0.01389
+     ]
+    },
+    "joint_arc": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.00556,
+      0.02222
+     ]
+    },
+    "joint_event": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.00833,
+      0.025
+     ]
+    },
+    "local_direction": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.00556,
+     "delta_ci": [
+      -0.01111,
+      0.02222
+     ]
+    },
+    "forward_progress": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.0,
+     "delta_ci": [
+      -0.01667,
+      0.01667
+     ]
+    },
+    "motion_pairs": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.02222,
+     "delta_ci": [
+      0.00278,
+      0.04444
+     ]
+    },
+    "relative_tempo": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": -0.00278,
+     "delta_ci": [
+      -0.025,
+      0.01944
+     ]
+    },
+    "between_sweeps": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.01667,
+     "delta_ci": [
+      -0.01111,
+      0.04444
+     ]
+    },
+    "sweep_profile": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": 0.00833,
+     "delta_ci": [
+      -0.01389,
+      0.03333
+     ]
+    },
+    "fine_progress": {
+     "correct": 184,
+     "n": 360,
+     "accuracy": 0.51111,
+     "ci": [
+      0.46382,
+      0.56111
+     ],
+     "confusion": [
+      [
+       44,
+       15,
+       15,
+       16
+      ],
+      [
+       12,
+       47,
+       10,
+       21
+      ],
+      [
+       18,
+       13,
+       46,
+       13
+      ],
+      [
+       9,
+       20,
+       14,
+       47
+      ]
+     ],
+     "delta": -0.00833,
+     "delta_ci": [
+      -0.025,
+      0.00833
+     ]
+    }
+   },
+   "thresholds": [
+    0.0572529992411116,
+    0.057914920553841835,
+    0.05861225038621109,
+    0.06141795782319151,
+    0.06917727849870484
+   ],
+   "cutoff": 0.07796170133767318
+  },
+  "shuffled": {
+   "all": {
+    "correct": 154,
+    "n": 360,
+    "accuracy": 0.42778,
+    "ci": [
+     0.38611,
+     0.46944
+    ],
+    "confusion": [
+     [
+      42,
+      15,
+      15,
+      18
+     ],
+     [
+      15,
+      38,
+      23,
+      14
+     ],
+     [
+      8,
+      27,
+      35,
+      20
+     ],
+     [
+      13,
+      24,
+      14,
+      39
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -119,6 +119,8 @@ class Memory:
             for trial in trials:
                 label,points,error=trial[:3]
                 face=trial[3] if len(trial)>3 else None
+                optical=trial[4] if len(trial)>4 else None
+                face_enabled=bool(trial[5]) if len(trial)>5 else len(trial)>3
                 if (mode=="infer" and label is not None) or (mode!="infer" and label not in labels):
                     raise ValueError("Invalid answer key.")
                 signal=verdict=fingerprint=None
@@ -138,11 +140,18 @@ class Memory:
                                  else model.predict(signal,bank))
                         verdict["inference_us"]=round((time.perf_counter_ns()-start)/1000)
                         verdict["inference_ms"]=verdict["inference_us"]/1000
-                        if len(trial)>3:
+                        if face_enabled:
                             verdict["combined"]=facial.combine(verdict,face,bank,task)
+                        if optical:
+                            import optics
+                            comparison=optics.compare(verdict,optical,bank)
+                            if comparison:
+                                verdict["optical"]=comparison
                     if face is not None:
                         signal["face"]=face
-                    signal["face_enabled"]=len(trial)>3
+                    signal["face_enabled"]=face_enabled
+                    if optical:
+                        signal["optics"]=optical
                 except ValueError as exc:
                     if source=="file":
                         raise
@@ -241,6 +250,9 @@ class Memory:
                 raise ValueError("Trial no longer exists.")
             item=dict(r)
             item["signal"]=codec.visualize(json.loads(r["signal"])) if r["signal"] else None
+            if item["task"]=="letter" and item["signal"]:
+                profile=alphabet.trajectory100(item["signal"])
+                item["trajectory100"]=profile.round(4).tolist() if profile is not None else None
             item["result"]=json.loads(r["verdict"]) if r["verdict"] else None
             item.pop("verdict")
             item["answer"]=item.pop("label")
@@ -294,11 +306,22 @@ class Memory:
                 valid=[(k,v) for k,v in tests if v]
                 called=[(k,v) for k,v in valid if v["choice"] is not None]
                 paired=[(k,v) for k,v in valid if v.get("combined",{}).get("available")]
+                optical=[(k,v) for k,v in valid if v.get("optical")]
+                ordered=[(k,v) for k,v in valid if v.get("relative")]
+                comparisons=[(k,v["evidence"]) for k,v in valid if v.get("evidence")]
                 result[task]=dict(labels=labels,stats=stats,examples=sum(x["n"] for x in stats.values()),
                     ready=sum(x["n"]>=2 for x in stats.values()),total=len(tests),valid=len(valid),
                     called=len(called),correct=sum(v["choice"]==k for k,v in called),
                     paired=len(paired),paired_gaze=sum(v["choice"]==k for k,v in paired),
                     paired_face=sum(v["combined"]["choice"]==k for k,v in paired),
+                    pairedOptics=len(optical),opt_gaze=sum(v["ranking"][0]["id"]==k for k,v in optical),
+                    ordered=len(ordered),order_hits=sum(v["relative"][0]["id"]==k for k,v in ordered),
+                    reference_hits=sum(v["ranking"][0]["id"]==k for k,v in ordered),
+                    opt_joint=sum(v["optical"]["top"]==k for k,v in optical),
+                    geometry_trials=len(comparisons),geometry_hits=sum(v["top"]==k for k,v in comparisons),
+                    effects={g:sum(int(v["top"]==k)-int(v["without"][g]==k)
+                                   for k,v in comparisons if g in v["without"])
+                             for g in (comparisons[-1][1]["without"] if comparisons else {})},
                     top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
                     chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
             for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict

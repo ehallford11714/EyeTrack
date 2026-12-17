@@ -96,9 +96,43 @@ def distance(left, right):
     return float(dp[N,N]/N)
 
 
+def relative_profile(events):
+    """Order by progress through a reading. No screen position, layout or text."""
+    from trajectory_engine import at_time
+    moves=[e for e in events if e.get("jump") and e.get("velocity")]
+    if len(moves)<4:
+        return None
+    angle,span,speed,hold=np.array([[e[k] for k in ("angle","jump","velocity","duration")]
+                                    for e in moves],float).T
+    a=np.radians(angle)
+    amplitude=np.clip(span/max(40,np.median(span)),0,4)
+    x,y=np.cos(a)*amplitude,np.sin(a)*amplitude
+    cues=np.c_[x,y,x*y/2,x<0,(x<-1)&(y<0),np.log1p(speed/np.median(speed)),np.log1p(hold/200)]
+    return np.r_[at_time(cues,np.ones(len(x)),(2,4)),at_time(cues,.25+abs(x),(2,4))]
+
+
+def relative_ranking(query,examples,labels):
+    q=relative_profile(query["events"])
+    if q is None:
+        return []
+    scores=[]
+    for k in labels:
+        distances=[]
+        for label,s in examples:
+            if label==k:
+                v=relative_profile(s.get("events",[]))
+                if v is not None:
+                    distances.append(float(np.linalg.norm(v-q)))
+        if len(distances)<2:
+            return []
+        scores.append(dict(id=k,distance=round(sum(sorted(distances)[:2])/2,5)))
+    return sorted(scores,key=lambda r:r["distance"])
+
+
 def predict(query, examples, library=None):
     """The query is produced only by extract. Example labels are opaque IDs."""
     groups = defaultdict(list)
+    unique=[]
     seen = set()
     for label, ex in examples:
         if ex["key"] == query["key"]:
@@ -106,6 +140,7 @@ def predict(query, examples, library=None):
         if ex["key"] not in seen:
             groups[label].append((embedding(ex["path"]),np.array(ex["spectrum"]),np.array(ex["jumps"])))
             seen.add(ex["key"])
+            unique.append((label,ex))
     candidate = embedding(query["path"])
     ranking = []
     for label, paths in groups.items():
@@ -138,6 +173,7 @@ def predict(query, examples, library=None):
     elif margin < .13 or second["distance"]-first["distance"] < .014:
         reason = "The two closest passages are too similar to call."
     return {"model":VERSION, "choice":None if reason else first["id"], "ranking":ranking,
+            "relative":relative_ranking(query,unique,[r["id"] for r in ranking]),
             "margin":round(margin,4), "reason":reason, "examples":len(seen)}
 
 

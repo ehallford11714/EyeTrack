@@ -57,7 +57,7 @@ function motionPage(){
  const panel=item?`<div class="row"><h2>Reading #${item.id}</h2>${tag(item.mode==='train'?'Practice':item.mode==='test'?'Graded':r?'Blind prediction':'Needs transcript','muted')}</div>
  <small>${when(item.happened)} · ${item.signal.fps} fps · ${pct(item.signal.coverage,1)} tracked</small>
  <div class="mini">${mini('Eye movements',item.signal.events.length)}${mini('Leftward',item.left)}${mini('Right–left–right',item.turns)}</div>
- ${r?prediction(r):''}
+ ${r?prediction(r):''}${optSummary(item.signal.optics)}
  ${item.label?`<h3 class="gap">Entered transcript</h3><p>${safe(item.label)}</p>`:btn(r?'Grade against actual text':'Label this practice reading','motionLabel','primary gap')}
  <div class="actions gap">${btn('Forget recording','motionForget','danger ghost')}</div>`:
  `<div class="row"><h2>Read something new</h2>${tag('No calibration')}</div><p>Pick a short passage outside EyeTrack. The camera reads relative iris motion. The app cannot see your screen.</p>
@@ -81,10 +81,10 @@ async function motionAction(a,id){
  if(a==='motionStart'||a==='motionImport'){
    const camera=a==='motionStart';
    return dialog(camera?'Read your own text':'Import iris motion',`<p>${safe($('motionMode').selectedOptions[0].text)}</p>
-   ${camera?'<label>Webcam<select id="mDevice">'+[0,1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select></label><label>Time limit<select id="mSeconds">'+[15,30,60,90].map(n=>'<option value="'+n+'">'+n+' seconds</option>').join('')+'</select></label><p>Have your text ready behind the app. Press Space at preview. Bring the text forward during the countdown. Click Finish reading when done. Esc cancels in the camera window.</p>':'<label>CSV with ms, u and v<input type="file" id="irisFile" accept=".csv"></label><p>Use relative iris offsets in eye widths. Only the reading phase is processed.</p>'}
+   ${camera?opticOption()+'<label>Webcam<select id="mDevice">'+[0,1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select></label><label>Time limit<select id="mSeconds">'+[15,30,60,90].map(n=>'<option value="'+n+'">'+n+' seconds</option>').join('')+'</select></label><p>Have your text ready behind the app. Press Space at preview. Bring the text forward during the countdown. Click Finish reading when done. Esc cancels in the camera window.</p>':'<label>CSV with ms, u and v<input type="file" id="irisFile" accept=".csv"></label><p>Use relative iris offsets in eye widths. Only the reading phase is processed.</p>'}
    <p class="note">Use with consent. Movement summaries and any transcript you enter stay in local files and the local database. No video, face landmarks or screen contents are saved.</p>`,btn('Cancel','close')+btn(camera?'Open webcam':'Process file',camera?'motionRecord':'motionLoad','primary'))
  }
- if(a==='motionRecord')return progress(await api('start',{task:'motion',mode:$('motionMode').value,device:+$('mDevice').value,seconds:+$('mSeconds').value}));
+ if(a==='motionRecord')return progress(await api('start',{task:'motion',mode:$('motionMode').value,device:+$('mDevice').value,seconds:+$('mSeconds').value,optics:$('optics').checked}));
  if(a==='motionLoad'){
    const file=$('irisFile').files[0];if(!file||file.size>3000000)throw Error('Select a CSV under 3 MB.');
    motionId=(await api('motion_csv',{mode:$('motionMode').value,csv:await file.text()})).id

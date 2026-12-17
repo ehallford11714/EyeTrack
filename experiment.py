@@ -7,6 +7,7 @@ import sys
 import time
 import numpy as np
 import facial
+import optics
 from alphabet import LETTERS, RETURN, END
 from protocol import make_plan, layout
 from live import View, BG, ACCENT, FG, capture
@@ -15,13 +16,15 @@ from memory import Memory
 from vision import tracker
 
 
-def build(task, order, probe):
+def build(task, order, probe, optical=False):
     seq=[]
     def put(phase,duration,**kw):
         t=seq[-1]["end_ms"] if seq else 0
         seq.append(dict(phase=phase,start_ms=t,end_ms=t+duration,**kw))
     base=make_plan()["segments"]
     seq.extend([dict(s) for s in base if s["phase"] in ("ready","fit","check")])
+    if optical:
+        put("opt_ref",2200,x=600,y=360,settle_ms=600)
     if task=="letter":
         put("explain",3000,message="Follow the dot to each letter and back")
         put("anchor",1150)
@@ -41,7 +44,7 @@ def build(task, order, probe):
         for ch in secrets.SystemRandom().sample(LETTERS,6):
             put("rest",450)
             put("probe",1650,stimulus=ch,rt_us=None,correct=False)
-    return dict(segments=seq, task=task,probe=probe)
+    return dict(segments=seq, task=task,probe=probe,optics=optical)
 
 
 class StudyView(View):
@@ -54,6 +57,11 @@ class StudyView(View):
                 if plan["task"]=="letter" else "Read each new passage at your usual pace.")
         self.directions="Follow the calibration dots with your eyes.\n"+action
         self.privacy="Only gaze measurements and test results are saved on this computer."
+        if plan.get("optics"):
+            self.privacy="Relative gaze and optical measurements only. No video saved."
+        if plan["task"]=="optics":
+            self.directions="Follow the dots with your eyes for ten seconds.\nKeep your head still. Use steady, normal room lighting."
+            self.privacy="Camera check only. No images or recordings saved."
         root.bind("<KeyPress>",self.key,add="+")
         root.focus_force()
 
@@ -78,7 +86,11 @@ class StudyView(View):
         self.active=None
         self.canvas.delete("all")
         phase=s["phase"]
-        if phase in ("anchor","rest"):
+        if phase=="opt_ref":
+            self.dot(s["x"],360,16,ACCENT)
+            self.dot(s["x"],360,6,BG)
+            self.dot(s["x"],360,2,FG)
+        elif phase in ("anchor","rest"):
             x=300 if phase=="anchor" else 600
             self.dot(x,360,14,ACCENT)
             self.dot(x,360,5,BG)
@@ -114,6 +126,8 @@ def project(plan,rows,order):
         raise ValueError("Calibration or final drift error too large. Center your face and repeat.")
     results=[]
     reference=facial.baseline(rows) if plan.get("facial") else None
+    if plan.get("optics"):
+        optical=optics.baseline([r for r in rows if r["phase"]=="opt_ref" and r["settled"]])
     for i,s in enumerate(plan["segments"]):
         if s["phase"] not in ("glyph","passage"):
             continue
@@ -134,6 +148,10 @@ def project(plan,rows,order):
         item=(label,pts,None)
         if plan.get("facial"):
             item+=(facial.summarize(window,reference),)
+        if plan.get("optics"):
+            if len(item)==3:
+                item+=(None,)
+            item+=(optics.summarize(window,optical),bool(plan.get("facial")))
         results.append(item)
     return results
 
@@ -150,14 +168,25 @@ def run(config):
         data=free_read.record(config,emit)
         emit(phase="done",percent=100,motion_id=db.motion_save(data,mode))
         return
+    if task=="optics":
+        emit(phase="preview",percent=0)
+        with closing(tracker("face")) as detector:
+            detector.capture_optics=True
+            rows=capture(config["device"],detector,optics.check_plan(),view_factory=StudyView,
+                progress=lambda phase,ms,total,rows:emit(phase="optical check",percent=int(100*ms/total)))
+        emit(phase="done",percent=100,optical=optics.check(rows))
+        return
     order=db.schedule(task,mode,config.get("selected"))
-    plan=build(task,order,config.get("probe",False))
+    if task=="letter" and mode=="train" and config.get("quick"):
+        order=order[:3]
+    plan=build(task,order,config.get("probe",False),bool(config.get("optics")))
     plan["facial"]=bool(config.get("facial"))
     emit(phase="preview",percent=0)
     def update(phase,ms,total,rows):
         emit(phase=phase,percent=int(100*ms/total),tracking=round(fraction(rows[-60:])*100))
     with closing(tracker("face")) as detector:
         detector.capture_face=plan["facial"]
+        detector.capture_optics=plan["optics"]
         rows=capture(config["device"],detector,plan,view_factory=StudyView,progress=update)
     emit(phase="analyzing",percent=99)
     data=project(plan,rows,order)

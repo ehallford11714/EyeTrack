@@ -203,6 +203,9 @@ def capture(device, detector, plan, record_path=None, settings=(.35,100,.78),
                 if t-last_preview > .075:
                     fps = (len(recent)-1)/max(.001, t-recent[0][0])
                     view.preview(frame, eye.status, fps, bool(record_path))
+                    if getattr(detector,"capture_optics",False):
+                        from optics import preview
+                        view.label(600,702,preview(eye.optic),17,ACCENT)
                     last_preview = t
                 if view.start:
                     view.start = False

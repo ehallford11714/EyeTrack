@@ -1,0 +1,362 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>EyeTrack | Evidence review</title><style>
+@page{size:letter;margin:0}*{box-sizing:border-box}html{background:#dae4e2;font:11.2pt/1.43 'Segoe UI',sans-serif;color:#163136}body{margin:0}
+article{position:relative;width:8.5in;min-height:11in;margin:16px auto;background:white;padding:.47in .66in .6in;break-after:page}
+header,footer{display:flex;justify-content:space-between;color:#006956;font-size:9pt;font-weight:650;letter-spacing:1.3px}
+header{border-top:3px solid #087362;padding-top:9px}footer{position:absolute;bottom:.32in;left:.66in;right:.66in;border-top:1px solid #c4d8d5;padding-top:7px;font-size:8.5pt;color:#54706d}
+h1{font:normal 26pt/1.08 Georgia;margin:22px 0 10px;letter-spacing:-.55px}article:first-of-type h1{font-size:32pt} h1+p{margin:0 0 18px;color:#096c5a;font-weight:600}em{font-style:normal}
+h2{font-size:13.2pt;letter-spacing:-.2px;margin:16px 0 5px;color:#0e5148}p{margin:0 0 9px}a{color:#006358;text-decoration-color:#72b5a5;text-underline-offset:2px}
+.metrics,.pipeline{display:flex;justify-content:space-around;padding:15px;background:#e7f3ef;border-left:4px solid #087362;margin:15px 0;font-size:10pt}.metrics b{font:26pt Georgia;display:block;color:#006956}
+.bars{background:#f0f6f5;margin:10px 0;padding:10px 16px}.bars div{display:grid;grid-template-columns:32% 1fr 11%;gap:12px;align-items:center;font-size:10.3pt;padding:3px 0}.bars span{background:#d8e5e2;height:10px}.bars i{display:block;background:#148571;height:10px}
+table{border-collapse:collapse;width:100%;font:10pt/1.34 'Segoe UI';margin:11px 0 14px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #cae0dd}thead{color:white;background:#184b47}td:first-child{font-weight:600;width:25%}tr:nth-child(even){background:#f2f7f6}
+pre,code{font:9.6pt/1.45 Consolas}pre{padding:12px 15px;background:#eff5f4;border-left:3px solid #178173}
+article:nth-of-type(6),article:nth-of-type(8),article:nth-of-type(n+12){font-size:10.8pt;line-height:1.36}
+article:nth-of-type(6) td{padding:5px 7px}
+@media print{html{background:white;-webkit-print-color-adjust:exact}article{margin:0;height:11in}article:last-child{break-after:auto}}
+</style><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>What can eye movements tell us about the text being read?</h1>
+<p><em>EyeTrack research review • 17 December 2026 • Development results</em></p>
+<p><strong>A complete recording often identifies a familiar document. The evidence for spelling out unfamiliar text is weak.</strong> In our four-choice experiment, a model using relative movements and pauses identified 297 of 360 readings. It made 63 errors when required to choose every time. We would need 27 more correct decisions on the same sample to reach 90% at full coverage.</p>
+<div class="metrics"><div>All readings<b>82.5%</b>297 of 360 correct</div><div>Accepted readings<b>91.7%</b>231 of 252 correct</div><div>Coverage<b>70.0%</b>108 of 360 withheld</div></div>
+<p>When allowed to pass, the model identified 231 of 252 readings it accepted. Of the other 108, its first guess would have been right 66 times and wrong 42 times. The rule discarded two thirds of all errors at the cost of withholding many correct guesses.</p>
+<h2>Three questions with different answers</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Best evidence here</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which of four known documents?</td>
+<td>82.5% across all 360 readings. Chance is 25%.</td>
+<td>Useful evidence of identity under the original formatting.</td>
+</tr>
+<tr>
+<td>Which letter begins a visited word?</td>
+<td>Mean recall 5.77% over 24 initials. Uniform chance is 4.17%.</td>
+<td>Weak proxy. The corpus has word labels, with no isolated letter trials.</td>
+</tr>
+<tr>
+<td>What did the unseen page say?</td>
+<td>0 exact pages in 2,046 attempts. Word error rate 102.1%.</td>
+<td>The decoder cannot reliably recover the wording.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The practical decision.</strong> Offer a four-document research classifier with a visible option to withhold a result. Keep the unknown-text experiment and personal webcam comparisons separately scored. A confident choice from a small library cannot establish that a genuinely new text belongs to that library.</p>
+<p>The percentages above come from EyeTrack analyses of the <a href="https://github.com/ahnchive/SB-SAT">SB-SAT dataset</a>. The original investigators studied reading comprehension. They did not report these classifier results. No human webcam accuracy follows from this dataset.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>01 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>How reading produces movement</h1>
+<p><em>01 / Scientific foundations</em></p>
+<h2>The reader samples several letters at once</h2>
+<p>In skilled English reading, fixations commonly last about 200–250 ms and forward movements span roughly 7–9 character positions. Useful information extends unevenly around fixation. The span varies with script, difficulty and skill. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2906818/">Rayner’s review</a> connects these observations to models of eye guidance. <a href="https://pubmed.ncbi.nlm.nih.gov/22042596/">Schotter, Angele and Rayner</a> review experiments that change text while the eyes move and show that previews influence subsequent processing.</p>
+<p>A reader may process part of a word before looking directly at it, skip it altogether or look back more than once. Consequently, the number of jumps gives no one-to-one index into a letter sequence. The line “a cat sat” and the line “a dog ran” have identical word lengths. On a monospaced display, identical jumps would leave the middle words unresolved. Language can favor one completion even when the sensor evidence is identical.</p>
+<h2>Two models explain why context could help</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/9450374/">Reichle and colleagues’ E-Z Reader</a> links lexical processing to the preparation of an eye movement and the shift of attention. It motivates looking at a pause together with the next jump. <a href="https://pubmed.ncbi.nlm.nih.gov/16262468/">Engbert and colleagues’ SWIFT</a> permits spatially distributed word processing and models competition among potential targets. It motivates retaining alternative interpretations over neighboring events.</p>
+<p>The distinction matters for inference. Under either account the processing of one word can affect behavior associated with another. The same fixation pattern can result from different words. EyeTrack borrows these predictions about context. It does not implement a fitted version of either cognitive model.</p>
+<h2>From association to identification</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/22643118/">Analyses of the Dundee corpus</a> examine how word frequency and predictability relate to inspection times. <a href="https://pubmed.ncbi.nlm.nih.gov/11248279/">Experiments on predictability and initial fixations</a> found little influence on the initial landing location. Even when averaging thousands of trials reveals a difference between common and uncommon words, their individual response distributions can substantially overlap.</p>
+<p><strong>Testable prediction.</strong> Hold word length, font, starting location, sentence context and reader constant. If identity contributes useful information, a classifier should distinguish new examples above a matched language baseline. The current four-document score cannot answer that question.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>02 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>What a backward jump means</h1>
+<p><em>02 / Regressions, timing and sequence</em></p>
+<h2>Three movements that can look similar</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6802794/">Inhoff, Kim and Radach’s review of regressions</a> distinguishes short corrections that can support word recognition from longer movements that can help revise an interpretation. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7888242/">The Information Gathering Framework</a> treats a return to earlier material as a way to acquire more evidence. Distance alone does not uniquely separate the mechanisms.</p>
+<p>In left-to-right multiline text a long leftward movement often starts a new line. The gaze may fall short and make another corrective movement. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6863793/">Work on undersweep fixations</a> shows why the time between these movements deserves separate treatment. A pattern that resembles retracing may reveal where lines break. That could make the layout recognizable even with no evidence of the words themselves.</p>
+<table>
+<thead>
+<tr>
+<th>Observed pattern</th>
+<th>Plausible explanation</th>
+<th>Field and control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short leftward step, then forward</td>
+<td>Correction, refixation or rereading</td>
+<td>Compare local pairs with the same steps shuffled.</td>
+</tr>
+<tr>
+<td>Long leftward and slightly downward</td>
+<td>Return to next line</td>
+<td>Measure signed X and Y jointly. Retest after changing line width.</td>
+</tr>
+<tr>
+<td>Long pause after a return</td>
+<td>Additional processing, orientation or tracking loss</td>
+<td>Condition on preceding and following movements. Exclude dropouts.</td>
+</tr>
+<tr>
+<td>Repeated large vertical excursions</td>
+<td>Review, page transitions or calibration drift</td>
+<td>Remove the excursions. Repeat with reading order counterbalanced.</td>
+</tr>
+</tbody>
+</table>
+<h2>Why speed and spectrum need controls</h2>
+<p>The <a href="https://doi.org/10.1016/0025-5564(75)90075-9">saccadic main sequence</a> relates amplitude to movement dynamics. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6782780/">Harwood and colleagues</a> show how the Fourier spectrum describes a well-sampled saccade. Amplitude, duration, speed and spectral energy overlap. Counting all four as independent observations overstates the evidence.</p>
+<p>EyeTrack uses recorded <strong>mean</strong> angular speed in the research model. Dividing amplitude by mean speed estimates movement duration. It cannot recover acceleration or peak speed. The suggested next feature is the deviation of log speed from a training-only curve fitted to log amplitude, stratified by direction. A gain after this adjustment would support an effect beyond jump size.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>03 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>What the camera can measure</h1>
+<p><em>03 / Sampling, optics and physiological interpretation</em></p>
+<h2>Time resolution sets the limit</h2>
+<p>At 30 frames per second consecutive samples are about 33.3 ms apart. A short movement can occur entirely between frames. A microsecond timestamp describes when software observed a frame. Exposure, delivery, refresh and display delays remain. <a href="https://pubmed.ncbi.nlm.nih.gov/33828659/">Leube and Rifai</a> found advantages for 120 Hz over 60 Hz during reading. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12149270/">A downsampling study</a> found that some aggregate effects survive lower rates, with changes to fixation detection. Those findings are compatible because detecting one short movement and estimating a population average are different tasks.</p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/37821751/">Kaduk and colleagues</a> reported about 1.4° accuracy for a separately engineered webcam system. At 60 cm that angle spans about 15 mm, nearly five hypothetical 3 mm character cells. Each EyeTrack setup needs its own validation. Upsampling to 120 Hz makes a smoother reconstruction. It adds no sensor observations.</p>
+<h2>Corneal reflections and apparent pupil size</h2>
+<p>A small reflection on the cornea can serve as a reference for the center of the pupil. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2948855/">Wyatt</a> shows why changes in pupil diameter can shift apparent gaze. EyeTrack usually has an iris landmark and a candidate highlight. A separate pupil estimate requires a resolved dark ellipse. Both offsets can change with pose, glasses, focus, lighting or multiple reflections. A visible bright spot does not identify its reflecting surface with certainty.</p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10166114/">Dual Purkinje image tracking</a> measures reflections from different eye surfaces with specialized optics. <a href="https://pubmed.ncbi.nlm.nih.gov/3223511/">Quantitative photorefraction</a> relies on controlled illumination geometry and calibration. A passive RGB webcam cannot supply a validated refractive error, lens shape or depth measurement from these offsets. EyeTrack reports relative changes only.</p>
+<h2>Perception, mood and facial movement</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/31517190/">Pupillometry research</a> identifies light, viewing distance and arousal as competing influences. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6640856/">A review of facial expression inference</a> documents variation with context. <a href="https://pubmed.ncbi.nlm.nih.gov/10793544/">Visually guided reaction-time experiments</a> show that cue timing itself shifts latency. Use a recognition response with accuracy and an optional self-rating to measure these questions separately. Tilt, eyelid, mouth and brow movement are descriptive features. They do not determine mood, attention, comprehension or muscle activation.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>04 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>How the benchmark was built</h1>
+<p><em>04 / Evidence and methods</em></p>
+<h2>What the input contains</h2>
+<p><a href="https://www3.cs.stonybrook.edu/~arunab/papers/etra20.pdf">Ahn and colleagues</a> collected eye movements from 95 participants reading four SAT passages. EyeTrack uses the <a href="https://github.com/ahnchive/SB-SAT/blob/39a9b09df3b0423ee527d7860db225949424cd3d/fixation/18sat_fixfinal.csv">pinned fixation report</a>. We selected reading rows whose preceding movement had no recorded blink. Angle, amplitude, mean speed, current fixation duration and pupil measurement had to be finite, with the latter four positive. Pupil availability affects inclusion. Pupil size does not enter the document predictor.</p>
+<p>Ninety readers had at least 250 eligible events for each document. Each contributed four complete streams in source order, one per title. The titles were Dickens, Flytrap, Genome and North Pole. A complete stream here spans multiple pages. Each stream receives an independent prediction. The engine never forces one answer per title across a reader’s four trials.</p>
+<div class="pipeline">Angle + size + speed + pause  →  signed jumps  →  ordered groups  →  four scores</div>
+<h2>What stays hidden</h2>
+<p>The model receives four columns of measurements. It never receives text, page numbers, absolute gaze coordinates, interest areas, reader identifiers or comprehension scores. We need title labels to build training examples and score predictions. Reader identifiers keep related recordings in the same fold. Omitting these fields cannot remove information about format, sequence length, fatigue or trial order that is implicit in movement.</p>
+<h2>How the engine learns</h2>
+<p>Convert amplitude and angle to signed horizontal and vertical components. Use gradual boundaries to assign weight to neighboring direction and distance bins. Compare several ways of tracking progress through a stream, including event order, distance, forward motion and probable line returns. Average local measurements over coarse and fine intervals. This gives readers with different speeds a common frame of reference.</p>
+<p>Within each training fold, center and scale each column, floor the standard deviation at 0.00001 and clip standardized values to ±4. Divide each family’s linear similarity matrix by its feature count. Average the ten matrices, then solve a four-output ridge regression with regularization 0.5 and centered one-hot labels. The largest score gives the first choice. Its difference from the next score determines when to withhold. These scores are uncalibrated.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>05 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>Did the model reach 90%?</h1>
+<p><em>05 / Performance, coverage and uncertainty</em></p>
+<p><strong>Only among accepted full recordings.</strong> Five outer folds each held out 18 readers and trained on 72. For each fold we split those 72 readers into four inner folds. We used the 35th percentile of their out-of-fold score gaps as the cutoff. A held-out reader contributed neither features nor labels to fitting their own cutoff. Achieved coverage can differ from 65% because the distributions shift.</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation</th>
+<th style="text-align:right">Correct / scored</th>
+<th style="text-align:right">Accuracy</th>
+<th style="text-align:right">Reader bootstrap 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete, always choose</td>
+<td style="text-align:right">297 / 360</td>
+<td style="text-align:right">82.5%</td>
+<td style="text-align:right">78.1–86.7%</td>
+</tr>
+<tr>
+<td>Complete, accepted only</td>
+<td style="text-align:right">231 / 252</td>
+<td style="text-align:right">91.7%</td>
+<td style="text-align:right">87.4–95.3%</td>
+</tr>
+<tr>
+<td>First 250 events, always choose</td>
+<td style="text-align:right">184 / 360</td>
+<td style="text-align:right">51.1%</td>
+<td style="text-align:right">46.4–56.1%</td>
+</tr>
+<tr>
+<td>First 250, accepted only</td>
+<td style="text-align:right">146 / 255</td>
+<td style="text-align:right">57.3%</td>
+<td style="text-align:right">51.6–62.9%</td>
+</tr>
+<tr>
+<td>Full events in random order</td>
+<td style="text-align:right">154 / 360</td>
+<td style="text-align:right">42.8%</td>
+<td style="text-align:right">38.6–46.9%</td>
+</tr>
+</tbody>
+</table>
+<p>The short-stream experiment retrained the model and its cutoff on short streams. The shuffled experiment trained and tested on shuffled events. The full-recording model in the app expects a comparable full reading. Its 0.185834 deployment cutoff comes from pooled out-of-fold margins before refitting on all 90 readers. Deployment performance requires fresh recordings.</p>
+<h2>Where errors concentrate</h2>
+<table>
+<thead>
+<tr>
+<th>Actual / predicted</th>
+<th>Dickens</th>
+<th>Flytrap</th>
+<th>Genome</th>
+<th>North Pole</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dickens</td>
+<td>76</td>
+<td>6</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Flytrap</td>
+<td>4</td>
+<td>77</td>
+<td>8</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Genome</td>
+<td>8</td>
+<td>5</td>
+<td>74</td>
+<td>3</td>
+</tr>
+<tr>
+<td>North Pole</td>
+<td>3</td>
+<td>13</td>
+<td>4</td>
+<td>70</td>
+</tr>
+</tbody>
+</table>
+<p>The four rows each contain 90 readings. The selective rule called 68 Dickens, 54 Flytrap, 64 Genome and 66 North Pole readings correctly or incorrectly, grouped by true class. Flytrap had only 60% coverage. An average across accepted readings can hide this difference. Counting withheld readings as unresolved gives 231 correct accepted decisions out of 360, or 64.2%.</p>
+<p>We resampled whole readers 5,000 times to keep their four readings together. These intervals describe variation across readers for the four observed titles and fixed predictions. They omit uncertainty from selecting model families, repeated experiments, refitting and new documents. The accepted interval extends below 90%. <a href="https://proceedings.mlr.press/v97/geifman19a">Selective classification</a> motivates reporting both accuracy and coverage. <a href="https://www.jmlr.org/beta/papers/v11/cawley10a.html">Cawley and Talbot</a> explain why a new evaluation is needed after model selection.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>06 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>Which measurements matter most?</h1>
+<p><em>06 / Feature tests and competing explanations</em></p>
+<h2>Order dominates this comparison</h2>
+<div class="bars"><div>Baseline, first 250<span><i style="width:31.944444444444443%"></i></span><b>31.9%</b></div><div>100 features, first 250<span><i style="width:35.833333333333336%"></i></span><b>35.8%</b></div><div>Five stages, first 250<span><i style="width:42.22222222222222%"></i></span><b>42.2%</b></div><div>Five stages, full<span><i style="width:65.0%"></i></span><b>65.0%</b></div><div>Final model, full<span><i style="width:82.5%"></i></span><b>82.5%</b></div></div>
+<p>The first three comparisons used one held-out reader at a time. The final model used five reader groups. The bars illustrate development stages. They do not isolate the effect of a single change. The most informative matched control is <strong>82.5% versus 42.8%</strong> when we shuffle event order within every full recording. Shuffling preserves the recorded events and their count, while removing much of their sequence. The remaining accuracy above 25% suggests that global differences still matter.</p>
+<h2>The 100 additional measurements</h2>
+<p>Ten groups of ten cover horizontal and vertical displacement, amplitude, mean speed, inferred duration, fixation duration, short retracing, long returns, serial dependence and coupling between measurements. In the first 250 events the strongest individual feature was the proportion of movements from 1 to 1.5 degrees. Its nearest-centroid accuracy was 110/360, or 30.6%. A feature selected from 100 can win by chance. The accompanying CSV includes all results. Each removal effect applies to the entire family in the baseline-plus-100 model.</p>
+<h2>Removing one family at a time</h2>
+<p>In an intermediate seven-family model, jointly recording the horizontal and vertical size of a jump added <strong>1.94 percentage points</strong> over removing that family. The paired interval was +0.83 to +3.33 points. Speed and timing added 1.39 points, with an interval of −0.29 to +3.06. Removing large vertical excursions cost 1.94 points, with an interval that includes zero. Short lines and changes of page remain plausible explanations.</p>
+<p>In the deployed ten-family model, neighboring movement pairs had the largest estimated contribution, +1.11 points (−0.28 to +2.78). Progress through forward movement and segments between returns each contributed +0.83 points. All ten removal intervals include or touch zero. Overlap among features can hide shared value. We made multiple exploratory comparisons without a multiplicity correction. The evidence supports preserving order more strongly than it supports any single indispensable field.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>07 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>From gaze to words and letters</h1>
+<p><em>07 / What remains unresolved</em></p>
+<h2>The unknown-text experiment</h2>
+<p>A study can successfully infer a reader’s task without identifying the text. <a href="https://aclanthology.org/2025.acl-long.280/">Shubi, Hadar and Berzak</a> distinguished reading goals from eye movements, including models with text information. The question here is harder. We ask for the exact words of a document excluded from a reader’s training examples. A document name, a reading goal and a transcript are three different outcomes.</p>
+<p>In a separate test, each reader trained on three texts and was tested on pages of the fourth, rotating the held-out text. The transcript came from ordered printed word areas for grading. Movement features excluded the visited-word labels. There were 95 readers, 2,046 eligible page readings and 249,801 reference words. These numbers come from the existing EyeTrack evaluation in results.json.</p>
+<table>
+<thead>
+<tr>
+<th>Decoder</th>
+<th style="text-align:right">Word edits</th>
+<th style="text-align:right">Word error rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language only, same estimated length</td>
+<td style="text-align:right">269,275</td>
+<td style="text-align:right">107.8%</td>
+</tr>
+<tr>
+<td>Independent word choices</td>
+<td style="text-align:right">257,053</td>
+<td style="text-align:right">102.9%</td>
+</tr>
+<tr>
+<td>Neighbor attention with shuffled motion</td>
+<td style="text-align:right">257,484</td>
+<td style="text-align:right">103.1%</td>
+</tr>
+<tr>
+<td>Neighbor attention with ordered motion</td>
+<td style="text-align:right">254,991</td>
+<td style="text-align:right">102.1%</td>
+</tr>
+</tbody>
+</table>
+<p>The decoder revises uncertain choices using words up to two positions away on either side. It made 2,062 fewer edits than independent choices. Insertions can raise word error above 100%. <strong>No page matched exactly.</strong> In a separate 380-reading test, grammar and suffix rules changed 55,103 edits to 55,074, a reduction of only 29 edits across 50,920 words. A grammatical guess is weak evidence of what the person actually read.</p>
+<h2>Why A–Z needs a different experiment</h2>
+<p>Across 124,637 first visits to printed words with usable neighboring movements, the mean recall of a word’s initial was 5.77% over 24 observed initials. X and Z were absent as initials. The ordinary accuracy was 1.83% versus 16.13% for the most common training initial. Different class weights explain how macro recall can improve while ordinary accuracy falls. The folds excluded both a document and a reader group.</p>
+<p>The isolated-letter experiment fixes the display position across A–Z. This removes a direct location shortcut. The shared cue can dominate the response, so there is no defensible table of universal letter-specific velocities. Test each reader on a later day. Report balanced accuracy, confusion by letter, tracking rejection and the 3.85% uniform baseline across 26 targets.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>08 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>What the application does</h1>
+<p><em>08 / Implementation and interpretation</em></p>
+<h2>Research classifier and personal library</h2>
+<p><strong>Benchmark</strong> accepts one chronologically ordered angular stream. Use columns <code>angle_deg</code>, <code>amplitude_deg</code>, <code>speed_deg_s</code> and <code>hold_ms</code>. Zero degrees points right. Up is positive. Use the mean speed of the preceding movement and the duration of the following fixation. Import 250–5,000 valid events. An angular file receives a class ranking and a margin check. A new title can still produce a confident wrong answer. This screen does not save the file.</p>
+<p><strong>Known passages</strong> keeps the existing personal result and adds a comparison that uses relative movement only. It compares signed jumps, cross-axis movement, returns, speed and pauses in order and by distance traveled. This needs at least four measured jumps and two usable recordings per candidate. Pixel and iris-width measurements do not have the angular calibration required by the public model.</p>
+<p><strong>Alphabet</strong> compares 13 measured timing and movement summaries plus a velocity spectrum. A secondary analysis uses 20 intervals of 90 ms. Each contributes X and Y displacement, average speed and two direction components reduced for small jumps. The 100 coordinates interpolate the recorded trace from −200 to 1,600 ms. The app skips this comparison if samples are too sparse. It displays how removing each of seven groups changes the first choice. These 100 coordinates are a different experiment from the 100 document features.</p>
+<h2>Eye reflections and measurement quality</h2>
+<p>Use <strong>Eye reflections</strong> to check two reversed left-right sweeps and returns to center in ordinary light. The initial example uses synthetic images. The camera test checks repeatability, direction, drift and the size of the signal relative to noise. It cannot establish biological validity. A short A–Z practice run can identify poor cue following before a complete round.</p>
+<p>For opted-in recordings, relative offsets are expressed as percentages of apparent iris diameter. The reference needs at least 12 usable paired frames and 60% coverage. The trial needs at least 18 and 60%. The noise floor uses the larger of half a pixel in normalized units and three robust reference deviations. Excessive pose or brightness change, ambiguous glints and disagreements between eyes can invalidate frames. These are pilot choices.</p>
+<p>A secondary comparison mixes 85% gaze distance and 15% optical distance after normalization, using two or more usable optical examples per candidate. The weight is a hypothesis. The research corpus lacks matching face video. No optical or facial accuracy gain has been established. Saved trials contain derived signals and optional ratings in the local journal, files and configured PostgreSQL. The optical check itself stays in memory unless exported.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>09 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>What would change the conclusion?</h1>
+<p><em>09 / Proposed validation plan</em></p>
+<h2>First priority • Break the link between wording and layout</h2>
+<p>Present the same text in several line widths and fonts. Create different texts with matching word lengths, line breaks, page counts and difficulty. Randomize order within reader. Record the same material on a later day. Train on one layout and withhold both a reader group and a layout. Include decoy documents outside the library to estimate false acceptance. If the score collapses when the lines move, describe the system as recognizing a reading pattern tied to presentation.</p>
+<h2>Additional fields worth testing</h2>
+<table>
+<thead>
+<tr>
+<th>Priority and field</th>
+<th>Why it could help</th>
+<th>How to disprove the gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Correction after a probable return</td>
+<td>A short second jump may reveal undershoot or line spacing.</td>
+<td>Change line width and compare within equal-length recordings.</td>
+</tr>
+<tr>
+<td>2. Signed motion pairs and return interval</td>
+<td>Sequence was the strongest control. A direction change may distinguish local repair from a return.</td>
+<td>Shuffle within matched blocks and compare with the original order.</td>
+</tr>
+<tr>
+<td>3. Speed residual and pause change</td>
+<td>Separate size-dependent speed from relative processing time.</td>
+<td>Fit the size curve on training readers. Retest at matched amplitude.</td>
+</tr>
+<tr>
+<td>4. Eye agreement, glint noise and head tilt</td>
+<td>Quality weighting could reduce false matches.</td>
+<td>Compare coverage and errors with identical eligible trials and a quality-only baseline.</td>
+</tr>
+<tr>
+<td>5. Pupil change with brightness recorded</td>
+<td>Apparent pupil size may help explain sensor drift.</td>
+<td>Vary luminance at fixed text. Compare with and without correction against an independent tracker.</td>
+</tr>
+</tbody>
+</table>
+<h2>Decision rules for a new study</h2>
+<p>Freeze the feature set, number of candidates, error metric and cutoff before collecting the final test set. Use a separate pilot to estimate reader-to-reader and text-to-text variability for sample-size planning. Compare webcam and research tracker recordings in a consented subset. Record failed captures as well as successful ones. Retain only the measurements needed for the agreed test.</p>
+<p>For an <strong>all-reading 90%</strong> claim, require the lower 95% bound to reach 90% on new readers with every eligible recording counted. For a <strong>selective</strong> claim, choose the minimum acceptable coverage beforehand and report accuracy and coverage together by title and device. For <strong>unknown wording</strong>, require lower word and character error than identical language-only and shuffled controls on unseen texts. Report exact matches separately. These are proposed acceptance rules, not results.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>10 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>Reproduction and review notes</h1>
+<p><em>10 / Technical appendix</em></p>
+<h2>Reproduce the public benchmark</h2>
+<p>Use the Python 3.12 environment from the project and the pinned SB-SAT file linked in section 04. The programs check SHA-256 before processing. Run in a disposable copy of EyeTrack so that model exports do not overwrite the installed model. Replace <code>input.csv</code> with the path to the downloaded fixation report. The scripts report aggregates and save no participant videos.</p>
+<pre><code>python benchmark_hundred.py input.csv hundred.json
+python benchmark_order.py input.csv order.json
+python benchmark_lift.py input.csv lift.json
+python benchmark_engine.py input.csv engine.json candidate.npz
+python benchmark_rhythm.py input.csv rhythm.json
+python benchmark_validate.py input.csv validation.json angular.npz
+python benchmark_report.py .
+python -B -m unittest -q
+</code></pre>
+<p>The final evaluation uses seed 17 for five reader folds, seeds 101–105 for nested threshold estimation, seed 171 for event shuffling and seed 1 for bootstrap sampling. The earlier model comparison, rhythm and single-feature studies were exploratory. The saved research model uses only the ten families in trajectory_engine.py. The 100-feature screen and the earlier models remain available for comparison. See METHODS.md for the letter, attention and grammar analyses.</p>
+<h2>Scope of the literature review</h2>
+<p>This is a targeted narrative review of reading mechanisms, movement sensing, optical measurement, decoding and evaluation. Searches used PubMed, PubMed Central, journal and conference pages, ACL Anthology and the dataset repository. Terms included parafoveal preview, regressions, undersweep fixations, main sequence, photorefraction, gaze decoding, reading goals, webcam accuracy and selective classification. Sources are linked where their findings inform the design.</p>
+<p>We prioritized primary experiments, reviews of reading models, measurement comparisons and methods with explicit outcomes. We distinguished studies with known text from prediction of withheld wording. We did not conduct duplicate screening, pool effect sizes or perform a systematic risk-of-bias assessment. Absence of a validating study in this review is not proof that a future sensor or method cannot work.</p>
+<p><strong>Bottom line.</strong> The best-supported engineering change is to preserve ordered two-axis motion and to expose uncertainty. The most valuable new experiment is to hold wording and layout apart. Until that experiment succeeds, the model should describe which known recording pattern it resembles and leave the underlying words unresolved.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>11 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>Reading and oculomotor control</h1>
+<p><em>11 / Annotated references • Links open the paper or its publication record</em></p>
+<h2>Attention, lexical access and preview</h2>
+<p><strong>Rayner (2009).</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2906818/">Eye movements in reading, models and data</a>. A review of the behavioral benchmarks that a reading model must explain. Useful for setting time and distance scales.</p>
+<p><strong>Schotter, Angele and Rayner (2012).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/22042596/">Parafoveal processing in reading</a>. Reviews controlled preview experiments. A letter may contribute evidence before the eyes reach its position.</p>
+<p><strong>Reichle et al. (1998).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/9450374/">Toward a model of eye movement control in reading</a>. E-Z Reader connects stages of lexical processing with programming the next movement.</p>
+<p><strong>Engbert et al. (2005).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/16262468/">SWIFT and saccade generation during reading</a>. Spatially distributed activation provides a competing account of skipping and targeting.</p>
+<p><strong>Kennedy et al. (2013).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/22643118/">Frequency and predictability effects in the Dundee Corpus</a>. A natural-reading analysis of lexical predictors. Their effects depend on which timing measure is examined.</p>
+<p><strong>Rayner et al. (2001).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/11248279/">Predictability and initial landing positions</a>. Evidence for separating the determinants of where readers look from how long they look.</p>
+<h2>Returns, repair and dynamics</h2>
+<p><strong>Inhoff, Kim and Radach (2019).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/31735836/">Regressions during reading</a>. Distinguishes proposed mechanisms for short and long regressions. A basis for measuring both without assigning a mental state to either.</p>
+<p><strong>Weiss (2020).</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7888242/">The Information Gathering Framework</a>. A cognitive interpretation of the relationship between inspection time and looking back.</p>
+<p><strong>Slattery and Parker (2019).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/31325039/">Processing implications of undersweep fixations</a>. A reason to record both a line return and the following correction.</p>
+<p><strong>Bahill, Clark and Stark (1975).</strong> <a href="https://doi.org/10.1016/0025-5564(75)90075-9">The main sequence</a>. Relates saccade size to dynamics. Establishes a baseline against which to evaluate additional speed effects.</p>
+<p><strong>Harwood, Mezey and Harris (1999).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/10516327/">The spectral main sequence of human saccades</a>. Shows why a trajectory spectrum is useful for testing movement models. The study does not supply a spectrum-to-letter dictionary.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>12 &nbsp; / &nbsp; 13</span></footer></article><article><header><span>EYETRACK &nbsp; / &nbsp; READING RESEARCH</span><span>17 DEC 2026</span></header><h1>Measurement and validation</h1>
+<p><em>12 / Annotated references • Sources of data, limits and evaluation methods</em></p>
+<h2>Measurement quality and state</h2>
+<p><strong>Matsuzaki et al. (2000).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/10793544/">Saccadic reaction time across visually guided tasks</a>. Cue conditions change latency. Compare like tasks and record presentation timing.</p>
+<p><strong>Leube and Rifai (2017).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/33828659/">Sampling rate and detection during reading</a>. Compares mobile devices with a high-rate reference. Relevant when selecting a camera for event timing.</p>
+<p><strong>Angele et al. (2025).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/40490593/">Reading at different sampling rates</a>. A downsampling study that separates feasible aggregate reading research from short-event detection.</p>
+<p><strong>Kaduk et al. (2024).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/37821751/">Webcam eye tracking compared with EyeLink 1000</a>. A useful external benchmark for spatial error. Hardware and software differ from this prototype.</p>
+<p><strong>Wyatt (2010).</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2948855/">The human pupil and the use of video-based eyetrackers</a>. Explains how scene brightness and pupil changes can affect the reported center.</p>
+<p><strong>Wu et al. (2023).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/37140912/">Digital imaging of Purkinje reflections</a>. Shows the optical and computational requirements for high-resolution reflection tracking.</p>
+<p><strong>Bobier (1988).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/3223511/">Quantitative photorefraction using an off-center flash source</a>. Describes the additional geometry required to estimate refractive error.</p>
+<p><strong>Mathôt (2018).</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/31517190/">Pupillometry, psychology, physiology and function</a>. Reviews multiple influences on pupil size. <strong>Barrett et al. (2019).</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6640856/">Emotional expressions reconsidered</a>. Reviews limitations in inferring emotion from facial movements.</p>
+<h2>Data, prediction and uncertainty</h2>
+<p><strong>Ahn et al. (2020).</strong> <a href="https://www3.cs.stonybrook.edu/~arunab/papers/etra20.pdf">Towards predicting reading comprehension from gaze</a>. Original SB-SAT investigation. The <a href="https://github.com/ahnchive/SB-SAT">public repository</a> supplies the fixation report used here.</p>
+<p><strong>Shubi, Hadar and Berzak (2025).</strong> <a href="https://aclanthology.org/2025.acl-long.280/">Decoding reading goals from eye movements</a>. A separate classification target that helps distinguish purpose from wording.</p>
+<p><strong>Geifman and El-Yaniv (2019).</strong> <a href="https://proceedings.mlr.press/v97/geifman19a">SelectiveNet</a>. Motivates the accuracy–coverage comparison. EyeTrack uses a simpler margin rule. <strong>Cawley and Talbot (2010).</strong> <a href="https://www.jmlr.org/beta/papers/v11/cawley10a.html">Selection bias in performance evaluation</a>. Explains how repeated experiments can inflate estimates.</p>
+<footer><span>LITERATURE REVIEW &nbsp; / &nbsp; DEVELOPMENT STUDY</span><span>13 &nbsp; / &nbsp; 13</span></footer></article></html>

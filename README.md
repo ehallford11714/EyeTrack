@@ -1,5 +1,11 @@
 # EyeTrack
 
+## Research review and inference
+
+Open **Benchmark** for the [literature review and reproducible analysis](LITERATURE.md), the 100-field screen and local angular inference. The four-title model scored **82.5% overall** and **91.7% on 70% of recordings** with an uncertainty cutoff. This is an exploratory SB-SAT result. It has no established accuracy for an ordinary webcam or a document outside those four titles. The [printable review](web/review.html) opens offline.
+
+Use **Eye reflections** for a synthetic software test or a voluntary 10-second camera check. With reflections enabled for training and testing, a secondary comparison reports the added signal on the same trials. **Alphabet** offers a short three-letter practice round, 100 trajectory coordinates, and a feature-group comparison. **Known passages** also scores ordered movements without absolute positions. These comparisons keep the original judgment visible.
+
 ## Desktop app
 
 Double-click **Start-EyeTrack.cmd** on Windows. The dashboard uses a local Python service and a dedicated browser window. It opens without starting your camera. The launcher uses 64-bit Python 3.12 with Tk. The first setup needs internet access for the packages. All inference runs locally.

@@ -135,6 +135,46 @@ def profile(samples):
     return {name:[round(float(c),2),round(float(m),2)] for name,c,m in zip(NAMES,center,mad)}
 
 
+def trajectory100(sample):
+    """Five coordinates per cue-relative interval. No inferred sub-frame peaks."""
+    if not sample.get("path"):
+        return None
+    t,x,y=np.asarray(sample["path"],float).T
+    grid=np.linspace(-200,1600,21)
+    if t[0]>grid[0] or t[-1]<grid[-1] or np.diff(t).max()>100:
+        return None
+    delta=np.diff(np.array([np.interp(grid,t,a) for a in (x,y)]).T,axis=0)
+    length=np.linalg.norm(delta,axis=1)
+    # Shrink the direction vector for displacements under 30 px.
+    return np.c_[delta,length/0.09,delta/np.maximum(length,30)[:,None]].ravel()
+
+
+def evidence(query,bank,diff,spectrum):
+    parts={}
+    for name,cols in [("Timing",[0,1,5,8,9]),("Direction",[2,10]),("Span",[3,12]),
+                      ("Speed",[4,11]),("Fixation",[6,7])]:
+        parts[name]=np.sqrt(np.mean(diff[:,cols]**2,axis=1))
+    parts["Spectrum"]=spectrum
+    q=trajectory100(query)
+    if q is None:
+        return None
+    templates=[]
+    for letter in LETTERS:
+        v=[u for s in bank[letter] if (u:=trajectory100(s)) is not None]
+        if len(v)<2:
+            return None
+        templates.append(np.median(v,axis=0))
+    scale=np.tile([50,50,550,.45,.45],20)
+    parts["Trajectory"]=np.sqrt(np.mean(((templates-q)/scale)**2,axis=1))
+    z=np.array([v/max(1e-5,np.median(v)) for v in parts.values()])
+    total=z.mean(0)
+    order=np.argsort(total)
+    return dict(top=LETTERS[order[0]],runner=LETTERS[order[1]],
+                scores={LETTERS[i]:round(float(total[i]),5) for i in order},
+                alone={k:LETTERS[np.argmin(v)] for k,v in parts.items()},
+                without={k:LETTERS[np.argmin(z.sum(0)-z[i])] for i,k in enumerate(parts)})
+
+
 def predict(query, examples):
     """Compare with all 26 prototypes. Held-out labels never enter this function."""
     bank = {c:[] for c in LETTERS}
@@ -155,7 +195,8 @@ def predict(query, examples):
     weights = np.array([1,.55,1,1,.45,.65,.6,.8,1,.55,1,.45,.8])
     distances=np.sqrt(np.average(diff**2, axis=1, weights=weights))
     spectral=np.stack([np.mean([s["spectrum"] for s in bank[k]],axis=0) for k in LETTERS])
-    distances=.8*distances+.2*np.linalg.norm(spectral-query_vector(query),axis=1)
+    spec_distance=np.linalg.norm(spectral-query_vector(query),axis=1)
+    distances=.8*distances+.2*spec_distance
     ranking=[dict(id=LETTERS[i],distance=round(float(distances[i]),5)) for i in distances.argsort()]
     best,runner = ranking[:2]
     margin=1-best["distance"]/max(.00001,runner["distance"])
@@ -165,6 +206,7 @@ def predict(query, examples):
     elif margin<.18 or runner["distance"]-best["distance"]<.12:
         reason="Similar signatures. No reliable separation."
     return dict(model=VERSION,choice=best["id"] if not reason else None,ranking=ranking,
+                evidence=evidence(query,bank,diff,spec_distance),
                 reason=reason,margin=round(margin,4),examples=len(seen))
 
 

@@ -41,6 +41,14 @@ class Service:
             return self.archive.demo
         if action=="study":
             return json.loads((ROOT/"results.json").read_text("utf8"))
+        if action=="optics":
+            import optics
+            return optics.demo()
+        if action=="benchmark":
+            return json.loads((ROOT/"comparison.json").read_text("utf8"))
+        if action=="angular":
+            import trajectory_engine
+            return trajectory_engine.predict(ROOT/"angular.npz",trajectory_engine.parse_csv(p["csv"]))
         if action=="motion":
             return self.store.motion_state(p.get("id"))
         if action=="reanalyze":
@@ -73,6 +81,7 @@ class Service:
                 return dict(task="passage",**demo)
             sample=codec.visualize(alphabet.extract(alphabet.simulated(9)))
             return dict(mode="demo",task="letter",signal=sample,result=None,answer=None,
+                        trajectory100=alphabet.trajectory100(sample).round(4).tolist(),
                         names={},description="Simulated outward and return movements")
         with self.lock:
             if self.job.get("active"):
@@ -109,8 +118,12 @@ class Service:
                         raise ValueError("Label three practice passages or use zero-shot mode.")
                     config=dict(task="motion",mode=config["mode"],device=config["device"],
                                 seconds=p["seconds"],rating=None)
+                elif config["task"]=="optics":
+                    config=dict(task="optics",mode="check",device=config["device"],rating=None)
                 else:
                     self.store.schedule(config["task"],config["mode"],config["selected"])
+                config["optics"]=p.get("optics") is True
+                config["quick"]=p.get("quick") is True
                 if type(config["device"]) is not int or config["device"] not in range(6):
                     raise ValueError("Choose a camera from 0 to 5.")
                 if config["rating"] is not None and config["rating"] not in range(1,6):
@@ -171,6 +184,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         paths={"/":("index.html","text/html"),"/ui.js":("ui.js","text/javascript"),
                "/motion.js":("motion.js","text/javascript"),
+               "/optics.js":("optics.js","text/javascript"),
+               "/review.html":("review.html","text/html"),
                "/signal.js":("signal.js","text/javascript"),
                "/mesh.js":("mesh.js","text/javascript"),
                "/style.css":("style.css","text/css")}
@@ -185,7 +200,17 @@ class Handler(BaseHTTPRequestHandler):
         origin=self.headers.get("Origin")
         if (not self.trusted() or (origin and origin!="http://"+self.server.hostport)
                 or not secrets.compare_digest(self.headers.get("X-EyeTrack",""),self.server.token)):
-            return self.send_body("{}","application/json",403)
+            self.send_body("{}","application/json",403)
+            # Windows can reset a socket closed with an unread request body.
+            # Discard only small, bounded bodies. Never parse an untrusted request.
+            try:
+                size=int(self.headers.get("Content-Length","0"))
+                if 0<size<=8192:
+                    self.connection.settimeout(.5)
+                    self.rfile.read(size)
+            except (OSError,ValueError):
+                pass
+            return
         try:
             length=int(self.headers.get("Content-Length","0"))
             if not 0<length<=4000000:
@@ -263,9 +288,10 @@ def main():
     parser.add_argument("--postgres",action="store_true",help="Use the private localhost EyeTrack database.")
     parser.add_argument("--seed",action="store_true",help="Open the reproducible decoder demo.")
     parser.add_argument("--motion",action="store_true",help="Open the unknown text experiment.")
+    parser.add_argument("--bench",action="store_true",help="Open the research benchmark.")
     parser.add_argument("--data",type=Path,default=ROOT/"local_data")
     args=parser.parse_args()
-    fragment="#motion" if args.motion else "#seed" if args.seed else ""
+    fragment="#bench" if args.bench else "#motion" if args.motion else "#seed" if args.seed else ""
     lock=None
     if os.name=="nt" and args.postgres and not args.no_open:
         lock=reserve_dashboard(args.data,fragment)
