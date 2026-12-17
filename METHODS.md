@@ -1,6 +1,68 @@
 # EyeTrack study guide
 
-## What the score means
+## Unknown text experiment
+
+**The experiments did not reliably recover the words of previously unseen passages.** A spectrogram reorganizes the movement signal across time and frequency. In a magnitude-only representation the signs of both velocity components can be reversed without changing the magnitudes. Even complex phase and endpoints cannot tell which of two equally spaced strings appeared under the same path. The separate known-text experiment below carries additional information.
+
+### Which axes to test
+
+The [E-Z Reader model](https://pmc.ncbi.nlm.nih.gov/articles/PMC2629133/) links lexical processing and movement programming. This motivates tracking the time until the next eye movement and lagged changes in dwell. Longer pauses can have several causes. [Research on regressions](https://pmc.ncbi.nlm.nih.gov/articles/PMC6802794/) motivates distinguishing short backward corrections, larger returns to previous text and sweeps to a new line. A direction reversal alone cannot distinguish them. The outside-text mode has no known page geometry and reports patterns only.
+
+In a separate exploratory four-way identification test, we took the first 250 eligible events per known passage for each of 90 readers. Every training fold excluded the entire test reader. A standardized ridge classifier used the same readings at every step. Chance was 25%. Reader-level paired bootstrap intervals describe change in percentage points, with 5,000 resamples. Only four documents were available.
+
+| Cumulative measurements | Correct / 360 | Accuracy | Change from previous, 95% interval |
+|---|---:|---:|---:|
+| Angle and amplitude | 105 | 29.2% | — |
+| Add velocity spectrum | 111 | 30.8% | +1.7 [−3.3, +6.7] |
+| Add fixation timing | 115 | 31.9% | +1.1 [−1.9, +4.2] |
+| Add backward moves and reversals | 112 | 31.1% | −0.8 [−3.9, +2.2] |
+| Add relative pupil variation | 108 | 30.0% | −1.1 [−4.2, +1.9] |
+
+These differences do not establish a reliable incremental benefit. This spectrum uses reported mean velocities across **event index**, with 32-event windows. The webcam spectrum uses frame time. The axes test identifies a familiar document across readers and could exploit layout or presentation effects. It cannot measure word reconstruction.
+
+**Next experiment.** Keep the movement and timing features. Add a reader-specific baseline for timing, then compare delays before and after a reversal. Test for spillover by including the next two intervals. If a calibrated pupil tracker is available, [pupillometry methods](https://pubmed.ncbi.nlm.nih.gov/36028608/) motivate baseline correction, blink removal, lighting control and delayed responses. The webcam code measures iris position, not pupil dilation. Treat head movement and blinks as quality controls. For an independent outcome, collect comprehension answers after the prediction is frozen. Keep the text model's surprisal and grammatical expectations separate from sensor evidence.
+
+### How the reading modes work
+
+In an unprompted recording, OpenCV supplies the face image. The iris tracker projects each iris into a coordinate system defined by the eye corners. The detector compares short pre/post medians and rejects gaps, low coverage and small displacements relative to noise. Each surviving motion has a direction, amplitude, estimated span, average speed and preceding interval. The decoder receives these five quantities. The signs assume an unmirrored camera. A movement can be a tracking artifact. No calibrated page map, letter sequence or facial expression summary enters this branch.
+
+* **Zero-shot** uses zero paired gaze/transcript examples. Forward movement size, speed, duration, preceding pause and recent reversal supply a rough word-length preference. One slot per predominantly forward movement is an intentionally crude heuristic. An unrelated word prior comes from [Carroll's public-domain English text](https://github.com/GITenberg/Alice-s-Adventures-in-Wonderland_11/blob/master/11.txt). The included `english.json` contains aggregate vocabulary and context counts transformed into weights. This is a small statistical language model. It does not call a hosted language service.
+* **Personal** pairs earlier readings with their whole transcripts. It estimates the number of target units from the reader's median training ratio. A regularized nonlinear regression predicts soft word and character evidence from nearby movements with a weak uniform timing assumption. A test can combine learned words into a new passage. The word head cannot name vocabulary it has never learned. The character head can emit other strings.
+* **Dependency attention** projects neighboring distributions through co-occurrence tables for offsets −2, −1, +1 and +2. Cosine agreement, neighbor concentration and distance set the attention weights. Three simultaneous updates give greater corrections to high-entropy positions. An uncertainty flag marks a leading weight below 0.45 or a margin below 0.15. These are relative model weights. No calibrated confidence is implied.
+* **Morphology** adds a limited dictionary, inflection rules and two rounds of soft agreement between adjacent word classes. For example, a singular subject favors a third-person verb, while a plural subject favors a bare verb. The engine can retain noun and verb interpretations of the same spelling. Grammar is a language prior. It does not reveal a reader's intention. In known-text trials an additional ranking replaces the layout term with 0.01 times a grammatical penalty. This comparison and the magnitude-only score leave the historical decision intact. The latter uses two nearest available earlier training examples per text and a normalized 18 × 12 log-magnitude representation without phase or absolute coordinates.
+
+### Validation on human research data
+
+We used [Ahn et al., SB-SAT](https://github.com/ahnchive/SB-SAT), a research eye-tracker dataset. Pages were keyed by the ordered printed-area IDs across all participants for training and grading. No visited word labels or area IDs entered the motor features. Each reader trained on three of four documents and was tested on every eligible page of the fourth. We rotated the held-out document. Of 2,054 page readings from 95 readers, eight had fewer than four usable movements. Label text was normalized to English letters and spaces. These experiments are exploratory and cover four source documents. They do not establish the accuracy of consumer webcams.
+
+| Model | Word edits / 249,801 reference words | Word error rate |
+|---|---:|---:|
+| Independent choices | 257,053 | 102.9% |
+| Bidirectional attention | 254,991 | 102.1% |
+| Attention with shuffled movements | 257,484 | 103.1% |
+| Language prior at matched estimated length | 269,275 | 107.8% |
+
+There were **zero exact page matches in 2,046 readings**. Insertions can raise word error above 100%. The training vocabulary lacked 105,189 test word occurrences. The independent character estimate had 1,335,467 edits over 1,372,020 reference characters. Removing predominantly leftward movements from training and testing left 2,044 paired recordings. The average full-minus-reduced word error difference across readers was −0.27 percentage points, with a 95% reader bootstrap interval of −0.67 to +0.23. That comparison includes line returns.
+
+The later zero-shot and morphology check used the first page of each book for every reader, 380 trials and 50,920 reference words. Zero-shot had 48,347 word edits versus 49,619 for its matched-length language prior. The personal model had 55,103 edits before grammar and 55,074 after grammar. Neither zero-shot nor the grammar model reproduced a complete page. Shorter guesses can lower edit counts by substituting omissions for insertions. This is not evidence that the correct wording was recovered.
+
+### Alphabet estimates
+
+The public data annotate **words**. In 124,637 first visits with usable neighboring movements, we measured incoming angle, amplitude, mean speed, estimated duration, previous and current pauses, and outgoing motion. Each evaluation fold held out one passage and one group of readers, excluding both from training. A class-balanced linear readout had 5.77% mean recall for 24 observed word initials, compared with 4.17% uniform chance. Ordinary accuracy was 1.83%, below the 16.13% most-frequent-initial baseline. X and Z had no initial examples. A separate letter-presence test averaged 52.17% balanced accuracy versus 50% chance. Words contribute to multiple groups. Word length, frequency and repetition can explain associations. Rare groups are particularly unstable. [Word-initial constraints in reading](https://pmc.ncbi.nlm.nih.gov/articles/PMC3317262/) motivate this analysis but do not establish unique signatures.
+
+### Reproduction
+
+The [pinned SB-SAT CSV](https://github.com/ahnchive/SB-SAT/blob/39a9b09df3b0423ee527d7860db225949424cd3d/fixation/18sat_fixfinal.csv) is separate from the project. Run these in the project environment. Each script checks the file hash. Results in `results.json` contain aggregate measurements only.
+
+```powershell
+python benchmark_motion.py 18sat_fixfinal.csv
+python benchmark_attention.py 18sat_fixfinal.csv attention.json
+python benchmark_grammar.py 18sat_fixfinal.csv grammar.json
+python benchmark_letters.py 18sat_fixfinal.csv letters.json
+python benchmark_axes.py 18sat_fixfinal.csv axes.json
+```
+
+## What the known-passage score means
 
 The app asks a **closed-set identification** question. Given one reader's earlier examples and a new series of gaze positions, which known passage best matches the series? The text of each candidate is supplied by the library. The query contains only times and calibrated positions, with missing points where tracking failed. The target ID, keypresses, ratings, images and trial order stay outside scoring. The display code retains the answer for evaluation. A CSV prediction has no answer key.
 

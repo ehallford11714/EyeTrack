@@ -145,6 +145,11 @@ def emit(**msg):
 def run(config):
     db=Memory(config["db"])
     task,mode=config["task"],config["mode"]
+    if task=="motion":
+        import free_read
+        data=free_read.record(config,emit)
+        emit(phase="done",percent=100,motion_id=db.motion_save(data,mode))
+        return
     order=db.schedule(task,mode,config.get("selected"))
     plan=build(task,order,config.get("probe",False))
     plan["facial"]=bool(config.get("facial"))

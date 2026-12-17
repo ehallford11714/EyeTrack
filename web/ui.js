@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), stage=$('stage'), modal=$('modal');
 const token=document.querySelector('meta[name=session]').content;
 let state, tab='passage', active='A', modelView={},selected=new Set(), seen=new Set(), busy=false, timer, chartEntry, pageNum=0;
-const title={seed:'Seed 1 decoder',storage:'Local storage',passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
+const title={motion:'Unknown text',seed:'Seed 1 decoder',storage:'Local storage',passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=(s,k='')=>`<span class="tag ${k}">${safe(s)}</span>`;
 const btn=(s,a,c='',off=false)=>`<button data-act="${a}" class="${c}" ${off?'disabled':''}>${s}</button>`;
@@ -103,7 +103,8 @@ function signalPanel(d){
  <details><summary>Inspect jump angles, speed and letter candidates</summary><div class="scroll"><table><thead><tr><th>Start</th><th>Held</th><th>Jump</th><th>Angle</th><th>px/s</th><th>Letters</th></tr></thead><tbody>
  ${ev.map((e,i)=>`<tr><td>${fmt(e.t)}</td><td>${fmt(e.duration)} ms</td><td>${fmt(e.jump)}</td><td>${e.angle==null?'—':fmt(e.angle)+'°'}</td><td>${fmt(e.velocity)}</td><td>${safe(d.result?.ranking?.[0]?.alignment?.candidates?.[i]?.join(' ')||'—')}</td></tr>`).join('')}</tbody></table></div><small>Times in ms. Speed is displacement divided by the sampled gap, not peak eye velocity. Letters assume the top passage.</small></details>`;
  const decision=d.result?'<div class="callout gap"><h3>'+(demo?'Example prediction':d.result.choice==null?'Prediction withheld':'Predicted '+d.task)+'</h3><div class="mono">'+(d.result.choice==null?'Unknown':text(d.names[d.result.choice]))+'</div>'+(d.result.reason?'<small>'+safe(d.result.reason)+'</small>':'')+'</div>':'';
- body=decision+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+rankings(d);
+ const closest=d.result&&d.result.choice==null&&d.result.ranking.length?'<div class="callout warm gap"><h3>Best guess · low confidence</h3>'+text(d.names[d.result.ranking[0].id])+'<small>The closest candidate failed the acceptance rule. It remains withheld in the accuracy report.</small></div>':'';
+ body=decision+closest+(!letter&&d.id?construction(d)+btn('Try zero-shot infilling','revisit:'+d.id,'gap'):'')+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+rankings(d);
  }else body=`<p class="callout warm gap">${safe(d.error||'No usable signal.')}</p>`;
  return `<section><div class="row"><h2>${letter?'Outward and return movement':'Gaze reconstruction'}</h2>${badge}</div>
  <small>${demo?'Simulated motion only. This example is never used for training.':when(d.happened)+(d.answer&&d.mode==='train'?' · '+short(d.names[d.answer]):'')} ${s?' · '+fmt(s.fps)+' fps · '+pct(s.coverage,1)+' tracked':''}</small>${body}</section>`
@@ -146,6 +147,7 @@ function render(){
  $('place').textContent=title[tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  if(tab==='seed'){seedPage();return}
+ if(tab==='motion'){motionPage();return}
  if(tab==='storage'){storagePage();return}
  if(tab==='geometry'){geometryPage();return}
  if(tab==='timing'){stage.innerHTML=timing();return}
@@ -161,6 +163,7 @@ function render(){
 async function switchTab(t){
  tab=t;window.scrollTo(0,0);
  if(t==='seed'&&!seedDemo)seedDemo=await api('seed');
+ if(t==='motion')await loadMotion();
  if(['letter','passage'].includes(t)&&!modelView[t]){
    const last=state.history.find(a=>a.task===t&&!a.error);
    modelView[t]=last?await api('trial',{id:last.id}):await api('demo',{task:t});
@@ -211,6 +214,7 @@ async function poll(){
  else if(busy){
   busy=false;modal.close();
   if(job.error)dialog('Session ended',`<p>${safe(job.error)}</p>`,btn('Close','close'));
+  else if(job.motion_id){motionId=job.motion_id;await refresh();await switchTab('motion')}
   else if(job.ids){
    await refresh();
    const batch=state.history.filter(r=>job.ids.includes(r.id)),valid=batch.filter(r=>!r.error);
@@ -228,6 +232,7 @@ async function poll(){
 }
 
 async function action(a,id){
+ if(a.startsWith('motion')||a==='revisit')return motionAction(a,id);
  if(a==='synchronize'){await api('sync');await refresh();render();return}
  if(a==='seed3d'){sourceId='seed';shapeMode='time';meshRate=seedRate();meshLegacy=demoChoice==='legacy';return switchTab('geometry')}
  if(['obj','orient','preset','newpath','remove','science','front','side'].includes(a))return shapeAction(a);
@@ -267,4 +272,4 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.classList.contains('pick')){if(e.target.checked)selected.add(e.target.value);else selected.delete(e.target.value)}});
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-window.addEventListener('DOMContentLoaded',async()=>{try{await refresh();await switchTab(location.hash==='#seed'?'seed':'passage');poll()}catch(e){stage.textContent=e.message}});
+window.addEventListener('DOMContentLoaded',async()=>{try{await refresh();await switchTab(location.hash==='#motion'?'motion':location.hash==='#seed'?'seed':'passage');poll()}catch(e){stage.textContent=e.message}});

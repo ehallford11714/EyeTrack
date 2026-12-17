@@ -4,7 +4,16 @@
 
 Double-click **Start-EyeTrack.cmd** on Windows. The dashboard uses a local Python service and a dedicated browser window. It opens without starting your camera. The launcher uses 64-bit Python 3.12 with Tk. The first setup needs internet access for the packages. All inference runs locally.
 
-The launcher opens **Seed 1** first. Switch among five reconstructions, play the trace, inspect X or Y, open the 3D view, or export the matrix and coordinates. The 630 withheld synthetic points test reconstruction only. The demo adds no samples to your library.
+The launcher opens **Unknown text** first. **Seed 1** still compares five synthetic reconstructions from a shared sparse matrix. The 630 withheld points test reconstruction only.
+
+### Read a passage outside the app
+
+1. Open the text in another window or on paper. In **Unknown text**, select **Zero-shot** and **New reading**. Keep the camera stationary and the page in front of you. Press Space at preview and bring the text forward. Wait for **Read now** and click **Finish reading** once done. Esc cancels while the camera window has focus. The model observes relative iris movements. It receives no screen contents, candidate passages, letter locations, facial expressions or user transcript.
+2. Read the speculative guess, expand the alternatives and optionally grade it once using the actual passage. The answer is entered after prediction. Zero-shot uses no paired eye/text examples. Its unrelated English prior can produce nonsense or plausible words without identifying the source. The model recovered no exact pages in the benchmark.
+3. For a personalized model, select **Record practice text**, complete a new reading and label it afterward. Three distinct texts unlock the experimental model. The same reader should supply a fresh, unseen test passage. Training and graded readings remain separate. This minimum only enables a pilot. Match by reader, lighting, display and print size. Keep the camera feed unmirrored.
+4. Use **Independent readings** on this screen to revisit or forget these recordings. JSON files, SQLite and PostgreSQL contain saved derived movements, guesses and any entered text. The default launcher enables PostgreSQL with `app.py --postgres --motion`. A CSV import expects a single interval with `ms,u,v` columns for relative iris offsets in eye widths. The optional phase column selects rows marked `read`.
+
+### Known passages and letters
 
 1. In **Passages**, select at least two passages or add your own short texts. Choose **Train selected**. Keep the reader, screen layout, device and lighting consistent. Press Space at the preview. Look at the dots and read each passage naturally. Each appears twice.
 2. After two usable examples per passage, choose **Blind test**. The display selects one learned passage. The classifier scores only the gaze recording against the library. Inspect candidate paragraphs, alternate landing sequences and masked positions. Dots mark unsupported locations. The nearest match can be wrong, especially for similar layouts.
@@ -17,7 +26,7 @@ The launcher opens **Seed 1** first. Switch among five reconstructions, play the
 
 ### Storage, replay and privacy
 
-The Windows launcher runs `app.py --postgres --seed`. For the PostgreSQL copy, install the [Windows PostgreSQL binaries](https://www.postgresql.org/download/windows/) with `initdb` and `pg_ctl`. PostgreSQL 18 was tested. To select an installation explicitly, set `EYETRACK_PG_BIN` to its bin folder. EyeTrack manages a separate cluster under `local_data/postgres` on 127.0.0.1, using port 55439 or another free port on first setup. It leaves existing Windows database services alone. Windows protects the private database key for the current user. The key does not encrypt the trial files or database contents.
+For the PostgreSQL copy, install the [Windows PostgreSQL binaries](https://www.postgresql.org/download/windows/) with `initdb` and `pg_ctl`. PostgreSQL 18 was tested. To select an installation explicitly, set `EYETRACK_PG_BIN` to its bin folder. EyeTrack manages a separate cluster under `local_data/postgres` on 127.0.0.1, using port 55439 or another free port on first setup. It leaves existing Windows database services alone. Windows protects the private database key for the current user. The key does not encrypt the trial files or database contents.
 
 The local SQLite journal is authoritative. After capture, import, deletion and startup, the app exports trials into `local_data/traces` and mirrors them to database `eyetrack` under `studio.trials` and `studio.saccades`. Ratings and keyboard responses stay in SQLite. The simulation has a separate `seed-1.json` and `studio.demonstrations` table. If sync fails, check **Storage** and choose **Sync now** after resolving the issue. The mirror may be stale until sync succeeds. A forgotten trial disappears from the live database and unchanged exported files on successful sync. This does not erase copies you exported separately, backups or database logs.
 

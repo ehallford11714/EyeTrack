@@ -17,6 +17,7 @@ import scanpath
 import codec
 import sequence
 import geometry
+import motion
 from storage import Archive
 from memory import Memory,encode
 
@@ -38,6 +39,21 @@ class Service:
             return dict(self.store.state(),storage=self.archive.status)
         if action=="seed":
             return self.archive.demo
+        if action=="study":
+            return json.loads((ROOT/"results.json").read_text("utf8"))
+        if action=="motion":
+            return self.store.motion_state(p.get("id"))
+        if action=="reanalyze":
+            import zero
+            with self.store.db() as db:
+                row=db.execute("SELECT signal FROM trials WHERE id=? AND task='passage' AND error IS NULL",
+                               (int(p["id"]),)).fetchone()
+            if row is None:
+                raise ValueError("Choose a saved passage trial.")
+            a=zero.archived(json.loads(row["signal"]))
+            result=zero.predict(a)
+            return dict(result=result,count=len(a),left=int(motion.backwards(a).sum()),
+                        turns=int(motion.reversals(a).sum()))
         if action=="trial":
             return self.store.detail(p["id"])
         if action=="geometry":
@@ -63,6 +79,14 @@ class Service:
                 raise ValueError("Finish the current webcam session first.")
             if action=="passage":
                 return {"id":self.store.add_passage(p["text"])}
+            if action=="motion_csv":
+                uid=self.store.motion_save(motion.from_csv(p["csv"]),p["mode"])
+                self.archive.sync()
+                return {"id":uid}
+            if action=="motion_label":
+                self.store.motion_label(p["id"],p["text"])
+                self.archive.sync()
+                return {}
             if action=="infer":
                 uid=self.store.infer_csv(p["task"],p["csv"])
                 self.archive.sync()
@@ -78,7 +102,15 @@ class Service:
                 return {}
             if action=="start":
                 config={k:p.get(k) for k in ("task","mode","selected","device","probe","rating","energy","facial")}
-                self.store.schedule(config["task"],config["mode"],config["selected"])
+                if config["task"]=="motion":
+                    if config["mode"] not in ("zero","train","infer") or p.get("seconds") not in (15,30,60,90):
+                        raise ValueError("Invalid reading settings.")
+                    if config["mode"]=="infer" and self.store.motion_state()["training"]<motion.MIN_TEXTS:
+                        raise ValueError("Label three practice passages or use zero-shot mode.")
+                    config=dict(task="motion",mode=config["mode"],device=config["device"],
+                                seconds=p["seconds"],rating=None)
+                else:
+                    self.store.schedule(config["task"],config["mode"],config["selected"])
                 if type(config["device"]) is not int or config["device"] not in range(6):
                     raise ValueError("Choose a camera from 0 to 5.")
                 if config["rating"] is not None and config["rating"] not in range(1,6):
@@ -138,6 +170,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         paths={"/":("index.html","text/html"),"/ui.js":("ui.js","text/javascript"),
+               "/motion.js":("motion.js","text/javascript"),
                "/signal.js":("signal.js","text/javascript"),
                "/mesh.js":("mesh.js","text/javascript"),
                "/style.css":("style.css","text/css")}
@@ -229,9 +262,10 @@ def main():
     parser.add_argument("--no-open",action="store_true")
     parser.add_argument("--postgres",action="store_true",help="Use the private localhost EyeTrack database.")
     parser.add_argument("--seed",action="store_true",help="Open the reproducible decoder demo.")
+    parser.add_argument("--motion",action="store_true",help="Open the unknown text experiment.")
     parser.add_argument("--data",type=Path,default=ROOT/"local_data")
     args=parser.parse_args()
-    fragment="#seed" if args.seed else ""
+    fragment="#motion" if args.motion else "#seed" if args.seed else ""
     lock=None
     if os.name=="nt" and args.postgres and not args.no_open:
         lock=reserve_dashboard(args.data,fragment)

@@ -162,7 +162,12 @@ class Cluster:
                                  angle=f["return_angle"],jump=f["return_travel"]*f["return_velocity"]/1000,
                                  velocity=f["return_velocity"])]
                 for j,e in enumerate(events):
-                    if e.get("jump") is not None:
+                    if row["task"]=="motion":
+                        db.execute("""INSERT INTO studio.saccades
+                          (trial_id,ordinal,start_ms,span_ms,kind,angle_deg,amplitude_eye_widths,speed_eye_widths_s)
+                          VALUES (%s,%s,%s,%s,'iris',%s,%s,%s)""",
+                          (i,j,e["start"],e["span"],e["angle"],e["amplitude"],e["speed"]))
+                    elif e.get("jump") is not None:
                         db.execute("""INSERT INTO studio.saccades
                           (trial_id, ordinal, start_ms, span_ms, kind, angle_deg, amplitude_px, speed_px_s)
                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",

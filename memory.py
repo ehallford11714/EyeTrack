@@ -10,6 +10,7 @@ import cognition
 import codec
 import sequence
 import facial
+import motion
 import time
 import alphabet
 import scanpath
@@ -160,10 +161,83 @@ class Memory:
             raise ValueError("Use a CSV smaller than 3 MB.")
         return self.save(task,"infer",[(None,scanpath.from_csv(text),None)],"file")[0]
 
+    def motion_save(self,signal,mode):
+        if mode not in ("train","infer","zero"):
+            raise ValueError("Choose a practice reading or a new prediction.")
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM trials WHERE task='motion' AND fingerprint=?",
+                          (signal["key"],)).fetchone():
+                raise ValueError("That recording has already been saved. Use a new reading.")
+            verdict=None
+            if mode=="zero":
+                import zero
+                start=time.perf_counter_ns()
+                verdict=zero.predict(motion.stream_from(signal["events"]))
+                verdict["inference_ms"]=round((time.perf_counter_ns()-start)/1e6,3)
+            if mode=="infer":
+                pairs=[(motion.stream_from(s["events"]),label) for label,s in self.bank(db,"motion")]
+                model=motion.Decoder(pairs)
+                start=time.perf_counter_ns()
+                verdict=model.predict(motion.stream_from(signal["events"]))
+                verdict["inference_ms"]=round((time.perf_counter_ns()-start)/1e6,3)
+                # A frozen set of one-way fingerprints preserves the grading
+                # exclusion even if training examples are forgotten later.
+                import hashlib
+                verdict["used"]=[hashlib.sha256(t.encode()).hexdigest() for t in sorted(model.seen)]
+            row=db.execute("""INSERT INTO trials
+               (happened,batch,task,mode,label,signal,fingerprint,verdict,error)
+               VALUES(?,?,'motion','infer',NULL,?,?,?,NULL)""",
+               (now(),secrets.token_hex(8),encode(signal),signal["key"],encode(verdict) if verdict else None))
+            return row.lastrowid
+
+    def motion_label(self,uid,text):
+        import hashlib
+        truth=motion.normalize(text)
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            r=db.execute("SELECT * FROM trials WHERE task='motion' AND id=? AND label IS NULL",
+                         (int(uid),)).fetchone()
+            if not r:
+                raise ValueError("Choose an unlabeled motion reading.")
+            v=json.loads(r["verdict"]) if r["verdict"] else None
+            if v:
+                if hashlib.sha256(truth.encode()).hexdigest() in v["used"]:
+                    raise ValueError("This text was used in training. It cannot be graded as unseen.")
+                v["score"]=motion.score(v,truth)
+            elif db.execute("SELECT 1 FROM trials WHERE task='motion' AND mode='test' AND label=?",
+                            (truth,)).fetchone():
+                raise ValueError("This passage is reserved for testing.")
+            db.execute("UPDATE trials SET mode=?,label=?,verdict=? WHERE id=?",
+                       ("test" if v else "train",truth,encode(v) if v else None,int(uid)))
+
+    def motion_state(self,uid=None):
+        with self.db() as db:
+            rows=db.execute("""SELECT id,happened,mode,label,verdict IS NOT NULL AS predicted
+                               FROM trials WHERE task='motion' ORDER BY id DESC""").fetchall()
+            history=[dict(id=r["id"],happened=r["happened"],mode=r["mode"],
+                          predicted=bool(r["predicted"])) for r in rows]
+            labels={r["label"] for r in rows if r["mode"]=="train"}
+            item=None
+            if rows:
+                row=db.execute("SELECT * FROM trials WHERE id=? AND task='motion'",
+                               (int(uid) if uid else rows[0]["id"],)).fetchone()
+                if row:
+                    signal=json.loads(row["signal"])
+                    series=motion.stream_from(signal["events"])
+                    v=json.loads(row["verdict"]) if row["verdict"] else None
+                    if v:
+                        v.pop("used",None)
+                    item=dict(id=row["id"],mode=row["mode"],happened=row["happened"],
+                              label=row["label"],result=v,signal=signal,
+                              left=int(motion.backwards(series).sum()),turns=int(motion.reversals(series).sum()))
+            return dict(training=len(labels),history=history,item=item,
+                        words=len({w for l in labels for w in l.split()}))
+
     def detail(self,uid):
         with self.db() as db:
             r=db.execute("SELECT * FROM trials WHERE id=?",(int(uid),)).fetchone()
-            if not r:
+            if not r or r["task"]=="motion":
                 raise ValueError("Trial no longer exists.")
             item=dict(r)
             item["signal"]=codec.visualize(json.loads(r["signal"])) if r["signal"] else None
@@ -172,6 +246,13 @@ class Memory:
             item["answer"]=item.pop("label")
             item["names"]=self.labels(db,item["task"])
             if item["task"]=="passage":
+                if item["result"]:
+                    import morphology
+                    item["construction"]=morphology.rank(item["result"],item["names"])
+                    examples=[(r["label"],json.loads(r["signal"])) for r in db.execute(
+                        "SELECT label,signal FROM trials WHERE task='passage' AND mode='train' AND error IS NULL AND id<?",
+                        (int(uid),))]
+                    item["magnitudes"]=scanpath.spectral_ranking(item["signal"],examples)
                 sequence.explain(item["signal"],item["result"],item["names"])
             return item
 
@@ -221,7 +302,7 @@ class Memory:
                     top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
                     chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
             for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict
-                                   FROM trials ORDER BY id DESC"""):
+                                   FROM trials WHERE task!='motion' ORDER BY id DESC"""):
                 item=dict(r)
                 v=item.pop("verdict")
                 if v:

@@ -141,6 +141,20 @@ def predict(query, examples, library=None):
             "margin":round(margin,4), "reason":reason, "examples":len(seen)}
 
 
+def spectral_ranking(query,examples):
+    """Magnitude-only comparison. No phase, explicit positions, layout or absolute times."""
+    def vector(s):
+        power=np.log1p(abs(codec.dense(s["matrix"]))/100)
+        m=np.stack([np.interp(np.linspace(0,1,12),np.linspace(0,1,len(v)),v) for v in power.T])
+        return m/max(1e-8,np.linalg.norm(m))
+    q=vector(query)
+    groups=defaultdict(list)
+    for label,signal in examples:
+        groups[label].append(float(np.linalg.norm(q-vector(signal))))
+    scores=[dict(id=k,distance=round(float(np.mean(sorted(v)[:2])),6)) for k,v in groups.items() if len(v)>=2]
+    return sorted(scores,key=lambda r:r["distance"]) if len(scores)>=2 else []
+
+
 def example():
     """An isolated data set for a reproducible, camera-free interface tour."""
     rng = np.random.default_rng(24)

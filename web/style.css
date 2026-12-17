@@ -1,4 +1,8 @@
 .mono{font-family:Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.axisbar{height:6px;background:#e7eeeb;position:relative;border-radius:3px}.axisbar div{background:#157966;height:100%;border-radius:3px}.axisbar:after{content:"";position:absolute;left:25%;top:-2px;height:10px;border-left:2px solid #db923f}
+.part{border:1px solid #d4e1dc;padding:8px 11px;border-radius:9px}.part small{margin-top:2px}.quote{font:24px/1.4 Georgia,serif;overflow-wrap:anywhere}
+.slotlist{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.slotlist details{margin:0}.slotlist details[open]{width:100%;padding:10px;border:1px solid #dae5e0;border-radius:8px}
+.how{padding-left:24px;color:#344f51}.how li{padding:7px 0}.how li::marker{color:#006e60;font-weight:bold}
 aside,nav{overflow:auto}aside nav{flex-shrink:0}
 .decoder{display:grid;grid-template-columns:minmax(0,2fr) minmax(292px,1fr);gap:18px}
 .decoder .axis button{padding:5px 14px;margin-left:4px}
