@@ -1,8 +1,31 @@
 # EyeTrack
 
-EyeTrack runs the Reading Lab webcam experiment locally to estimate **where a reader's eyes paused on a known passage**. The app checks its spatial accuracy on separate dots and cued letters before labeling any free-reading fixations. Several letters can be processed during a single fixation. The output cannot determine what a reader recognized or understood.
+## Desktop app
 
-## First session on Windows
+Double-click **Start-EyeTrack.cmd** on Windows. The dashboard uses a local Python service and a dedicated browser window. It opens without starting your camera. The launcher uses 64-bit Python 3.12 with Tk. The first setup needs internet access for the packages. All inference runs locally.
+
+1. In **Passages**, select at least two passages or add your own short texts. Choose **Train selected**. Keep the reader, screen layout, device and lighting consistent. Press Space at the preview. Look at the dots and read each passage naturally. Each appears twice.
+2. After two usable examples per passage, choose **Blind test**. The display selects one learned passage. The classifier scores only the gaze recording against the library. Inspect candidate paragraphs, alternate landing sequences and masked positions. Dots mark unsupported locations. The nearest match can be wrong, especially for similar layouts.
+3. In **Alphabet**, collect at least two usable outward and return movements per letter. Each round prioritizes letters with the fewest examples. Then test all 26 letters in random order. A repeatable letter-specific eye signature is a hypothesis. The natural reading task uses a separate model.
+4. **Timing & mood** compares optional self-reported pleasantness and activation with behavioral measurements. The optional keyboard check asks you to type six letters. Timing cannot diagnose mood, fatigue or comprehension.
+5. **History** reopens saved trials and lets you forget individual recordings. Removing a training example affects future predictions. Prior predictions stay as recorded. Use **Remove note** to forget a session's check-in and key responses.
+6. In **3D studio**, drag the control points in the front and side views, or select a saved trial. Rotate the mesh by dragging it. Use the mouse wheel to zoom. Change the number of retained spectral bins on constructed signals to see the effect on accuracy. **Export OBJ** saves the rendered geometry. A recording with only X and Y supports time, speed and spectrum views. Paired projection mode requires additional information supplied by the editor.
+
+### Storage, replay and privacy
+
+The app stores data in `local_data/eyetrack.sqlite3` on this computer. The file is outside Git and is not encrypted by the app. Use a separate data directory for each reader. For example, run `.\.venv\Scripts\python.exe app.py --data local_data/reader2` in PowerShell. No face images are saved in the new app. The server listens only on the loopback interface. Close the app window to let it time out. The original CLI sessions under `runs/` are kept separate.
+
+Use **Import gaze CSV** for fresh predictions on time-stamped, calibrated gaze. Earlier `samples.csv` files with a single reading interval are accepted. An import cannot establish ground truth. Do not use a transformed copy of a training recording as test data. The duplicate check catches identical signatures only.
+
+Use **Save matrix** to export a sparse velocity representation. Run `.\.venv\Scripts\python.exe codec.py eyetrack-synthetic.matrix.json decoded.csv` with the actual filename to reconstruct approximate coordinates. Keep matrix files private. The app can reconstruct eye movements from them.
+
+See [Methods and studies](METHODS.md) for the time and angle conventions, research anchors, baseline rules and limitations. Run `.\.venv\Scripts\python.exe -m unittest -v` in the project folder for the camera-free tests.
+
+## Original single-passage position test
+
+Use **Start-Webcam.cmd** to run the separate Reading Lab experiment and estimate where a reader paused on a known passage. The app checks spatial accuracy on separate dots and cued letters before labeling any free-reading fixations. Several letters can be processed during a single fixation.
+
+### First position test on Windows
 
 1. Double-click **Start-Webcam.cmd** inside the EyeTrack folder. The launcher uses 64-bit Python 3.12 with Tk and the Python launcher. It installs dependencies into a local environment if needed.
 2. Use one consenting reader, one stationary screen and a face-facing webcam. Keep your whole face in view, use even front lighting and avoid reflections on glasses. Keep your head still. You can see your mirrored preview while setting up.

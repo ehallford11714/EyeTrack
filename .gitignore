@@ -23,3 +23,8 @@ recordings/
 session.json
 summary.json
 report.html
+local_data/
+*.sqlite3*
+*.matrix.json
+*.obj
+*.log

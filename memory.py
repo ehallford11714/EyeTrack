@@ -1,0 +1,219 @@
+"""Local SQLite storage and training / evaluation boundary for EyeTrack."""
+from collections import Counter, defaultdict
+from contextlib import closing, contextmanager
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import secrets
+import sqlite3
+import cognition
+import codec
+import sequence
+import time
+import alphabet
+import scanpath
+from protocol import layout
+
+MODELS={"letter":alphabet, "passage":scanpath}
+PRESETS=["THE OWL|FLIES AT|DUSK", "WAVES ROLL IN", "THE RIVER WINDS|THROUGH THE VALLEY"]
+RNG=secrets.SystemRandom()
+
+
+def encode(value):
+    return json.dumps(value,allow_nan=False,separators=(",",":"))
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Memory:
+    def __init__(self, path):
+        self.path=Path(path)
+        self.path.parent.mkdir(exist_ok=True,parents=True)
+        with self.db() as db:
+            db.executescript("""
+            CREATE TABLE IF NOT EXISTS passages (id TEXT PRIMARY KEY, body TEXT UNIQUE NOT NULL);
+            CREATE TABLE IF NOT EXISTS notes (batch TEXT PRIMARY KEY, rating INTEGER, energy INTEGER, probes TEXT);
+            CREATE TABLE IF NOT EXISTS trials (
+                id INTEGER PRIMARY KEY, happened TEXT NOT NULL, batch TEXT NOT NULL,
+                task TEXT NOT NULL, mode TEXT NOT NULL, label TEXT, signal TEXT,
+                fingerprint TEXT, verdict TEXT, error TEXT);
+            CREATE UNIQUE INDEX IF NOT EXISTS no_replay ON trials(task,fingerprint)
+                WHERE fingerprint IS NOT NULL;
+            """)
+            if not db.execute("SELECT count(*) FROM passages").fetchone()[0]:
+                db.executemany("INSERT INTO passages VALUES (?,?)",[(secrets.token_hex(5),s) for s in PRESETS])
+
+    @contextmanager
+    def db(self):
+        with closing(sqlite3.connect(self.path,timeout=8)) as db, db:
+            db.row_factory=sqlite3.Row
+            yield db
+
+    def add_passage(self, text):
+        if not isinstance(text,str) or len(text)>100:
+            raise ValueError("Enter one to three short lines.")
+        text="|".join(layout(text.strip().replace("\r","").replace("\n","|"))["lines"])
+        with self.db() as db:
+            if db.execute("SELECT 1 FROM passages WHERE lower(body)=lower(?)",(text,)).fetchone():
+                raise ValueError("That passage is already in the library.")
+            uid=secrets.token_hex(5)
+            db.execute("INSERT INTO passages VALUES (?,?)",(uid,text))
+        return uid
+
+    def bank(self, db, task):
+        return [(r["label"],json.loads(r["signal"])) for r in db.execute(
+            "SELECT label,signal FROM trials WHERE mode='train' AND task=? AND error IS NULL",(task,))]
+
+    def labels(self,db,task):
+        if task == "letter":
+            return {c:c for c in alphabet.LETTERS}
+        if task != "passage":
+            raise ValueError("Invalid trial type.")
+        return {r[0]:r[1] for r in db.execute("SELECT id,body FROM passages ORDER BY rowid")}
+
+    def schedule(self,task,mode,selected=None):
+        with self.db() as db:
+            labels=self.labels(db,task)
+            counts=Counter(k for k,_ in self.bank(db,task))
+        if mode=="train":
+            if task=="letter":
+                lowest=min(counts[k] for k in labels)
+                order=[k for k in labels if counts[k]==lowest]
+            else:
+                if (not isinstance(selected,list) or not 1<=len(selected)<=5
+                        or not all(isinstance(k,str) and k in labels for k in selected)
+                        or len(set(selected))!=len(selected)):
+                    raise ValueError("Choose one to five different passages.")
+                order=selected*2
+        elif mode=="test":
+            order=[k for k in labels if counts[k]>=2]
+            if task=="letter" and len(order)<26:
+                raise ValueError("Finish two full A–Z training rounds first.")
+            if task=="passage":
+                if len(order)<2:
+                    raise ValueError("Train on at least two different passages twice each.")
+                order=[RNG.choice(order)]
+        else:
+            raise ValueError("Unknown mode.")
+        RNG.shuffle(order)
+        return [(k,labels[k]) for k in order]
+
+    def save(self,task,mode,trials,source="camera",rating=None,probes=None,energy=None):
+        if task not in MODELS or mode not in ("train","test","infer") or not trials:
+            raise ValueError("Invalid recording request.")
+        model=MODELS[task]
+        batch=secrets.token_hex(8)
+        ids=[]
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if any(v is not None and (type(v) is not int or not 1<=v<=5) for v in (rating,energy)):
+                raise ValueError("Ratings must be 1 to 5 or skipped.")
+            if source=="camera":
+                db.execute("INSERT INTO notes VALUES(?,?,?,?)",(batch,rating,energy,encode(probes or [])))
+            labels=self.labels(db,task)
+            bank=self.bank(db,task) if mode!="train" else []
+            for label, points, error in trials:
+                if (mode=="infer" and label is not None) or (mode!="infer" and label not in labels):
+                    raise ValueError("Invalid answer key.")
+                signal=verdict=fingerprint=None
+                try:
+                    if error:
+                        raise ValueError(error)
+                    signal=model.extract(points)
+                    fingerprint=signal["key"]
+                    if db.execute("SELECT 1 FROM trials WHERE task=? AND fingerprint=?",
+                                  (task,fingerprint)).fetchone():
+                        raise ValueError("Duplicate gaze recording. Use a new reading.")
+                    if mode!="train":
+                        # This is the only classifier call. The answer is stored separately
+                        # after scoring. Test and imported predictions never update training.
+                        start=time.perf_counter_ns()
+                        verdict=(model.predict(signal,bank,labels) if task=="passage"
+                                 else model.predict(signal,bank))
+                        verdict["inference_us"]=round((time.perf_counter_ns()-start)/1000)
+                        verdict["inference_ms"]=verdict["inference_us"]/1000
+                except ValueError as exc:
+                    if source=="file":
+                        raise
+                    error=str(exc)
+                    signal=verdict=fingerprint=None
+                row=db.execute("""INSERT INTO trials
+                    (happened,batch,task,mode,label,signal,fingerprint,verdict,error)
+                    VALUES(?,?,?,?,?,?,?,?,?)""",
+                    (now(),batch,task,mode,label,encode(signal) if signal else None,fingerprint,
+                     encode(verdict) if verdict else None,error))
+                ids.append(row.lastrowid)
+        return ids
+
+    def infer_csv(self, task, text):
+        if not isinstance(text,str) or len(text)>3_000_000:
+            raise ValueError("Use a CSV smaller than 3 MB.")
+        return self.save(task,"infer",[(None,scanpath.from_csv(text),None)],"file")[0]
+
+    def detail(self,uid):
+        with self.db() as db:
+            r=db.execute("SELECT * FROM trials WHERE id=?",(int(uid),)).fetchone()
+            if not r:
+                raise ValueError("Trial no longer exists.")
+            item=dict(r)
+            item["signal"]=codec.visualize(json.loads(r["signal"])) if r["signal"] else None
+            item["result"]=json.loads(r["verdict"]) if r["verdict"] else None
+            item.pop("verdict")
+            item["answer"]=item.pop("label")
+            item["names"]=self.labels(db,item["task"])
+            if item["task"]=="passage":
+                sequence.explain(item["signal"],item["result"],item["names"])
+            return item
+
+    def forget(self,uid):
+        with self.db() as db:
+            db.execute("DELETE FROM trials WHERE id=?",(int(uid),))
+            db.execute("DELETE FROM notes WHERE batch NOT IN (SELECT batch FROM trials)")
+
+    def clear_note(self,batch):
+        with self.db() as db:
+            db.execute("DELETE FROM notes WHERE batch=?",(batch,))
+
+    def notes(self,db):
+        items=[]
+        for r in db.execute("SELECT * FROM notes ORDER BY rowid DESC"):
+            rows=db.execute("SELECT happened,task,signal FROM trials WHERE batch=?",(r["batch"],)).fetchall()
+            if not rows:
+                continue
+            probes=json.loads(r["probes"])
+            signals=[json.loads(x["signal"]) for x in rows if x["signal"] and x["task"]=="letter"]
+            items.append(dict(batch=r["batch"],happened=rows[0]["happened"],rating=r["rating"],energy=r["energy"],
+                task=rows[0]["task"],probes=probes,**cognition.summarize(probes,signals)))
+        return items
+
+    def state(self):
+        with self.db() as db:
+            result={"fields":alphabet.FIELDS,"history":[],"notes":self.notes(db)}
+            result["comparison"]=cognition.compare(result["notes"])
+            for task in MODELS:
+                samples=defaultdict(list)
+                for k,s in self.bank(db,task):
+                    samples[k].append(s)
+                labels=self.labels(db,task)
+                stats={k:dict(n=len(samples[k]),profile=alphabet.profile(samples[k])
+                              if task=="letter" else {}) for k in labels}
+                tests=[(r[0],json.loads(r[1]) if r[1] else None) for r in db.execute(
+                    "SELECT label, verdict FROM trials WHERE mode='test' AND task=?",(task,))]
+                valid=[(k,v) for k,v in tests if v]
+                called=[(k,v) for k,v in valid if v["choice"] is not None]
+                result[task]=dict(labels=labels,stats=stats,examples=sum(x["n"] for x in stats.values()),
+                    ready=sum(x["n"]>=2 for x in stats.values()),total=len(tests),valid=len(valid),
+                    called=len(called),correct=sum(v["choice"]==k for k,v in called),
+                    top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
+                    chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
+            for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict
+                                   FROM trials ORDER BY id DESC"""):
+                item=dict(r)
+                v=item.pop("verdict")
+                if v:
+                    pred=json.loads(v)
+                    item.update(choice=pred["choice"],time=pred["inference_ms"])
+                result["history"].append(item)
+        return result

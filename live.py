@@ -45,6 +45,9 @@ class Camera:
 
 
 class View:
+    directions = ("Follow each dot. Then look at each highlighted letter.\n"
+                  "Read the final passage naturally and follow the last three dots.")
+    privacy = "Only gaze data and results will be saved locally. Video recording is off."
     def __init__(self, root, plan):
         self.root, self.plan, self.page = root, plan, validate(plan)
         root.title("Reading Lab")
@@ -87,11 +90,10 @@ class View:
         ok = status == "ok"
         message = "Tracking both eyes" if ok else status.replace("_", " ").title()
         self.label(600, 438, f"{message}    /    {fps:.0f} fps", 21, ACCENT if ok else AMBER)
-        self.label(600, 494, "Follow each dot. Then look at each highlighted letter.\n"
-                   "Read the final passage naturally and follow the last three dots.", 22)
+        self.label(600, 494, self.directions, 22)
         self.label(600, 568, "Space   /   Start test         Esc   /   Exit", 26, weight="bold")
         self.label(600, 628, "Recording enabled • face video and gaze data will be saved" if record
-                   else "Only gaze data and results will be saved locally. Video recording is off.",
+                   else self.privacy,
                    18, AMBER if record else MUTED)
         self.label(600, 668, "Run this test only with the reader’s consent.", 16, MUTED)
 
@@ -151,12 +153,13 @@ class Monitor:
               f" | {len(events)} fixations | {move} | estimates pending final checks", flush=True)
 
 
-def capture(device, detector, plan, record_path=None, settings=(.35,100,.78)):
+def capture(device, detector, plan, record_path=None, settings=(.35,100,.78),
+            view_factory=None, progress=None):
     root = tk.Tk()
     camera = writer = None
     rows, times = [], []
     try:
-        view = View(root, plan)
+        view = (view_factory or View)(root, plan)
         view.label(600, 360, "Opening webcam…", 32)
         root.update()
         camera = Camera(device)
@@ -175,6 +178,10 @@ def capture(device, detector, plan, record_path=None, settings=(.35,100,.78)):
                     current = idx
                     view.show(s)
                     root.update_idletasks()
+                    if hasattr(view, "rendered"):
+                        view.rendered(s, start)
+                    if progress:
+                        progress(s["phase"],elapsed,plan["segments"][-1]["end_ms"],rows)
                     valid = sum(r["status"]=="ok" for r in rows)
                     print(f"{elapsed/1000:5.1f}s   {s['phase']:13}   "
                           f"{valid}/{len(rows)} usable frames", flush=True)
@@ -219,6 +226,8 @@ def capture(device, detector, plan, record_path=None, settings=(.35,100,.78)):
                 writer.write(frame)
                 times.append(stamp)
         if view.cancel:
+            if view_factory:
+                raise RuntimeError("Session cancelled. No new trials were saved.")
             raise RuntimeError("Test cancelled. Any partial video remains in the session folder.")
         if writer:
             plan["frame_times_ms"] = times
