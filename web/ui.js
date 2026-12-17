@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), stage=$('stage'), modal=$('modal');
 const token=document.querySelector('meta[name=session]').content;
 let state, tab='passage', active='A', modelView={},selected=new Set(), seen=new Set(), busy=false, timer, chartEntry, pageNum=0;
-const title={passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
+const title={seed:'Seed 1 decoder',storage:'Local storage',passage:'Passage decoder',letter:'Alphabet signatures',geometry:'3D studio',history:'Session history',timing:'Timing & mood'};
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tag=(s,k='')=>`<span class="tag ${k}">${safe(s)}</span>`;
 const btn=(s,a,c='',off=false)=>`<button data-act="${a}" class="${c}" ${off?'disabled':''}>${s}</button>`;
@@ -35,10 +35,10 @@ function metrics(m,isLetter){
 function leftPanel(m,letter){
  const letters=Object.keys(m.labels);
  let content=letter?`<div class="letters">${letters.map(c=>`<button data-act="pick:${c}" class="${active===c?'focus ':''}${m.stats[c].n>=2?'ok':m.stats[c].n?'partial':''}" title="${c} · ${m.stats[c].n} usable trials">${c}<sup>${m.stats[c].n||''}</sup></button>`).join('')}</div>
- <div class="row"><h2>Letter ${active}</h2>${tag(m.stats[active].n+' examples','muted')}</div>
+ <div class="row"><h2>Letter ${active}</h2>${tag(m.stats[active].n+' trials · '+m.stats[active].facial+' with face','muted')}</div>
  ${m.stats[active].n?'<p class="note">Median ± median absolute deviation</p>'+state.fields.map(([key,name,unit])=>{const v=m.stats[active].profile[key];return row(name,fmt(v[0])+' ± '+fmt(v[1])+' '+unit)}).join(''):'<p class="note">Start training to build this signature. Each round prioritizes letters with the fewest recordings.</p>'}`:
  `<p class="note">Select up to five passages for training. Each appears twice in random order.</p>
- ${letters.map(id=>`<label class="passage"><div class="row"><input type="checkbox" value="${id}" class="pick" ${selected.has(id)?'checked':''} aria-label="Select ${short(m.labels[id])}">${tag(m.stats[id].n+' readings',m.stats[id].n>=2?'':'muted')}</div><span>${text(m.labels[id])}</span></label>`).join('')}
+ ${letters.map(id=>`<label class="passage"><div class="row"><input type="checkbox" value="${id}" class="pick" ${selected.has(id)?'checked':''} aria-label="Select ${short(m.labels[id])}">${tag(m.stats[id].n+' readings · '+m.stats[id].facial+' with face',m.stats[id].n>=2?'':'muted')}</div><span>${text(m.labels[id])}</span></label>`).join('')}
  <div class="gap">${btn('+ Add passage','add','ghost')}</div>`;
  return `<div class="stack"><section><div class="row"><h2>${letter?'A–Z library':'Passage library'}</h2>${tag(letters.length+' targets','muted')}</div>${content}</section>
  <section><h2>Decode a recording</h2><p class="note">${letter?'Use a single timed letter trial with a return movement.':'Use a fresh reading from a gaze CSV, without showing the classifier the text.'}</p><div class="gap">${btn('Import gaze CSV','import')}</div></section>
@@ -70,7 +70,7 @@ function spectrum(s){
  return `<div class="heat"><div class="row"><b>Velocity spectrogram</b><span class="note">${code.shape.join(' × ')} · ${pct(nnz,a.length*cols)} retained</span></div>
  <svg viewBox="0 0 778 163"><g fill="#193d49"><rect x="54" y="9" width="702" height="65"/><rect x="54" y="87" width="702" height="65"/></g>${pixels}
  <g fill="#cae3de" font-size="12"><text x="0" y="20">15 Hz</text><text x="0" y="72">X · 0</text><text x="0" y="98">15 Hz</text><text x="0" y="149">Y · 0</text></g></svg>
- <div class="row"><span class="note">Time → &nbsp; · &nbsp; Log magnitude · 30 Hz grid</span><span class="note">${fmt(s.rmse_px)} px reconstruction RMSE</span></div></div>
+ <div class="row"><span class="note">Time → &nbsp; · &nbsp; Log magnitude · 30 Hz grid</span><span class="note">${fmt(s.rmse_px)} px original 30 Hz RMSE</span></div></div>
  <div class="row"><small>Short-time Fourier transform · phase retained</small>${btn('Save matrix ↓','matrix','ghost')}</div>`
 }
 function rankings(d){
@@ -103,7 +103,7 @@ function signalPanel(d){
  <details><summary>Inspect jump angles, speed and letter candidates</summary><div class="scroll"><table><thead><tr><th>Start</th><th>Held</th><th>Jump</th><th>Angle</th><th>px/s</th><th>Letters</th></tr></thead><tbody>
  ${ev.map((e,i)=>`<tr><td>${fmt(e.t)}</td><td>${fmt(e.duration)} ms</td><td>${fmt(e.jump)}</td><td>${e.angle==null?'—':fmt(e.angle)+'°'}</td><td>${fmt(e.velocity)}</td><td>${safe(d.result?.ranking?.[0]?.alignment?.candidates?.[i]?.join(' ')||'—')}</td></tr>`).join('')}</tbody></table></div><small>Times in ms. Speed is displacement divided by the sampled gap, not peak eye velocity. Letters assume the top passage.</small></details>`;
  const decision=d.result?'<div class="callout gap"><h3>'+(demo?'Example prediction':d.result.choice==null?'Prediction withheld':'Predicted '+d.task)+'</h3><div class="mono">'+(d.result.choice==null?'Unknown':text(d.names[d.result.choice]))+'</div>'+(d.result.reason?'<small>'+safe(d.result.reason)+'</small>':'')+'</div>':'';
- body=decision+plot(s,letter)+spectrum(s)+features+rankings(d);
+ body=decision+plot(s,letter)+'<small>Decoded at 120 Hz from the 30 Hz encoded grid. Added points are estimates and do not affect classifier timing or evidence.</small>'+spectrum(s)+features+facePanel(d)+rankings(d);
  }else body=`<p class="callout warm gap">${safe(d.error||'No usable signal.')}</p>`;
  return `<section><div class="row"><h2>${letter?'Outward and return movement':'Gaze reconstruction'}</h2>${badge}</div>
  <small>${demo?'Simulated motion only. This example is never used for training.':when(d.happened)+(d.answer&&d.mode==='train'?' · '+short(d.names[d.answer]):'')} ${s?' · '+fmt(s.fps)+' fps · '+pct(s.coverage,1)+' tracked':''}</small>${body}</section>`
@@ -145,6 +145,8 @@ function history(){
 function render(){
  $('place').textContent=title[tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='seed'){seedPage();return}
+ if(tab==='storage'){storagePage();return}
  if(tab==='geometry'){geometryPage();return}
  if(tab==='timing'){stage.innerHTML=timing();return}
  if(tab==='history'){stage.innerHTML=history();return}
@@ -158,6 +160,7 @@ function render(){
 }
 async function switchTab(t){
  tab=t;window.scrollTo(0,0);
+ if(t==='seed'&&!seedDemo)seedDemo=await api('seed');
  if(['letter','passage'].includes(t)&&!modelView[t]){
    const last=state.history.find(a=>a.task===t&&!a.error);
    modelView[t]=last?await api('trial',{id:last.id}):await api('demo',{task:t});
@@ -173,9 +176,11 @@ function setup(mode){
  const letter=tab==='letter',train=mode==='train';
  if(!letter&&train&&(!selected.size||selected.size>5))throw Error('Select one to five passages.');
  const rating=(id,label,lo,hi)=>`<label>${label}<select id="${id}"><option value="">Skip</option><option value="1">1 · ${lo}</option><option value="2">2</option><option value="3">3 · Neutral</option><option value="4">4</option><option value="5">5 · ${hi}</option></select></label>`;
- const desc=letter?'Follow the left dot to the large letter and back. The order is randomized. A full round takes about 75 seconds.':train?'Read each selected passage twice, in a shuffled order. Each passage stays on screen for six seconds.':'Read a randomly chosen learned passage. Only the resulting gaze times and positions reach the classifier.';
+ const desc=letter?'Follow the left dot to the large letter and back. The order is randomized. A full round takes about 75 seconds.':train?'Read each selected passage twice, in a shuffled order. Each passage stays on screen for six seconds.':'Read a randomly chosen learned passage. The primary classifier receives only gaze times and coordinates.';
  dialog(train?'Training session':'Blind test',`<p>${desc}</p><p>Use one reader, steady lighting and a stationary camera. Press Space in the preview to begin. Esc cancels.</p>
  <label>Camera<select id="device">${[0,1,2,3,4,5].map(i=>`<option>${i}</option>`).join('')}</select></label>
+ <label><input type="checkbox" id="facial" checked> Include facial movement alongside gaze</label>
+ <small>Locally saves relative tilt, brow, eyelid and mouth changes. No images or landmark mesh. A separate combined score needs two face-enabled examples per candidate. You can uncheck this for gaze alone.</small>
  <div class="split">${rating('rating','Mood · optional','Unpleasant','Pleasant')}${rating('energy','Activation · optional','Low','High')}</div>
  <label><input type="checkbox" id="probe" checked> Add a six-letter keyboard check (16 seconds)</label>
  <p class="note">At the end, type the six letters as they appear. Only accuracy and timing are saved. These responses and ratings never enter the classifier.</p>
@@ -217,12 +222,14 @@ async function poll(){
    <p class="note">${safe(batch.find(r=>r.error)?.error||'Open Timing & mood for your check-in and response times.')}</p>`,btn('View results','close','primary'))
   }
  }
- $('online').innerHTML='<b></b>On this computer'
+ $('online').innerHTML=state.storage?.error?'Sync pending · see Storage':'<b></b>On this computer'
  }catch(e){$('online').textContent='Disconnected · reopen EyeTrack'}
  setTimeout(poll,busy?900:5500)
 }
 
 async function action(a,id){
+ if(a==='synchronize'){await api('sync');await refresh();render();return}
+ if(a==='seed3d'){sourceId='seed';shapeMode='time';meshRate=seedRate();meshLegacy=demoChoice==='legacy';return switchTab('geometry')}
  if(['obj','orient','preset','newpath','remove','science','front','side'].includes(a))return shapeAction(a);
  if(a==='close'){if(!busy)modal.close();return}
  if(a==='goto')return switchTab(id);
@@ -236,7 +243,7 @@ async function action(a,id){
  if(a==='save'){const n=await api('passage',{text:$('body').value});selected.add(n.id);await refresh();modal.close();render();return}
  if(a==='train'||a==='test')return setup(a);
  if(a==='launch'){
-  const job=await api('start',{task:tab,mode:id,selected:[...selected],rating:Number($('rating').value)||null,energy:Number($('energy').value)||null,probe:$('probe').checked,device:Number($('device').value)});
+  const job=await api('start',{task:tab,mode:id,selected:[...selected],rating:Number($('rating').value)||null,energy:Number($('energy').value)||null,probe:$('probe').checked,facial:$('facial').checked,device:Number($('device').value)});
   progress(job);return
  }
  if(a==='import')return upload();
@@ -260,4 +267,4 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.classList.contains('pick')){if(e.target.checked)selected.add(e.target.value);else selected.delete(e.target.value)}});
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-(async()=>{await refresh();await switchTab('passage');poll()})().catch(e=>stage.textContent=e.message);
+window.addEventListener('DOMContentLoaded',async()=>{try{await refresh();await switchTab(location.hash==='#seed'?'seed':'passage');poll()}catch(e){stage.textContent=e.message}});

@@ -9,6 +9,7 @@ import sqlite3
 import cognition
 import codec
 import sequence
+import facial
 import time
 import alphabet
 import scanpath
@@ -114,7 +115,9 @@ class Memory:
                 db.execute("INSERT INTO notes VALUES(?,?,?,?)",(batch,rating,energy,encode(probes or [])))
             labels=self.labels(db,task)
             bank=self.bank(db,task) if mode!="train" else []
-            for label, points, error in trials:
+            for trial in trials:
+                label,points,error=trial[:3]
+                face=trial[3] if len(trial)>3 else None
                 if (mode=="infer" and label is not None) or (mode!="infer" and label not in labels):
                     raise ValueError("Invalid answer key.")
                 signal=verdict=fingerprint=None
@@ -134,6 +137,11 @@ class Memory:
                                  else model.predict(signal,bank))
                         verdict["inference_us"]=round((time.perf_counter_ns()-start)/1000)
                         verdict["inference_ms"]=verdict["inference_us"]/1000
+                        if len(trial)>3:
+                            verdict["combined"]=facial.combine(verdict,face,bank,task)
+                    if face is not None:
+                        signal["face"]=face
+                    signal["face_enabled"]=len(trial)>3
                 except ValueError as exc:
                     if source=="file":
                         raise
@@ -197,15 +205,19 @@ class Memory:
                 for k,s in self.bank(db,task):
                     samples[k].append(s)
                 labels=self.labels(db,task)
-                stats={k:dict(n=len(samples[k]),profile=alphabet.profile(samples[k])
+                stats={k:dict(n=len(samples[k]),facial=sum(bool(s.get("face")) for s in samples[k]),
+                              profile=alphabet.profile(samples[k])
                               if task=="letter" else {}) for k in labels}
                 tests=[(r[0],json.loads(r[1]) if r[1] else None) for r in db.execute(
                     "SELECT label, verdict FROM trials WHERE mode='test' AND task=?",(task,))]
                 valid=[(k,v) for k,v in tests if v]
                 called=[(k,v) for k,v in valid if v["choice"] is not None]
+                paired=[(k,v) for k,v in valid if v.get("combined",{}).get("available")]
                 result[task]=dict(labels=labels,stats=stats,examples=sum(x["n"] for x in stats.values()),
                     ready=sum(x["n"]>=2 for x in stats.values()),total=len(tests),valid=len(valid),
                     called=len(called),correct=sum(v["choice"]==k for k,v in called),
+                    paired=len(paired),paired_gaze=sum(v["choice"]==k for k,v in paired),
+                    paired_face=sum(v["combined"]["choice"]==k for k,v in paired),
                     top1=sum(v["ranking"][0]["id"]==k for k,v in valid),
                     chance=sum(1/len(v["ranking"]) for _,v in valid)/len(valid) if valid else None)
             for r in db.execute("""SELECT id,happened,batch,task,mode,label,error,verdict

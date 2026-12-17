@@ -1,4 +1,16 @@
 .mono{font-family:Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+aside,nav{overflow:auto}aside nav{flex-shrink:0}
+.decoder{display:grid;grid-template-columns:minmax(0,2fr) minmax(292px,1fr);gap:18px}
+.decoder .axis button{padding:5px 14px;margin-left:4px}
+.axis button[aria-pressed=true]{color:white;background:#006e60}
+.osc{background:#102f39;border-radius:11px;padding:14px 10px 7px;margin:13px 0;color:#e7f8f8;font-size:12px}
+.osc .tagrow{margin:0 6px;column-gap:19px}.osc .dot{background:#66e2bc}.osc span:nth-child(2) b{background:#c5d8ff}.osc span:last-child b{background:#ffba65}
+.osc svg{display:block;width:100%}.playline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.playline input{accent-color:#007763;flex:1;min-width:95px;padding:0}.playline button{padding:6px 10px;min-width:72px}
+.playline output{font:13px Consolas,monospace}.variants button{display:flex;align-items:center;justify-content:space-between;margin:5px 0;width:100%;padding:9px 11px;font-variant-numeric:tabular-nums}
+.variants button[aria-pressed=true]{border-color:#138575;background:#e0f7eb;color:#005b4e}.variants small{font-weight:400}.variants button small{display:inline;margin-left:4px}
+.variants .kicker{margin:15px 0 8px;letter-spacing:.9px}.standalone main{margin:0 auto;max-width:1380px}
+@media(max-width:1060px){.decoder{grid-template-columns:1fr}}
 .panel{display:block;width:100%;background:#f4faf7;border:1px solid #cbded7;border-radius:9px;touch-action:none;cursor:crosshair;margin:5px 0 8px}
 .meshbox{background:#122f39;border-radius:12px;margin-top:16px;overflow:hidden}
 #mesh{width:100%;height:auto;display:block;touch-action:none;cursor:grab}

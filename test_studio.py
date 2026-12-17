@@ -156,6 +156,13 @@ class Signals(unittest.TestCase):
         self.assertEqual([r[0] for r in data],["B","Y"])
         self.assertEqual(data[0][1],data[1][1])
         self.assertEqual(len(alphabet.extract(data[0][1])["features"]),13)
+        plan["facial"]=True
+        for r in rows:
+            r["face"]=[5. if r["phase"]=="glyph" else 0.]+[0.]*9
+        paired=experiment.project(plan,rows,order)
+        self.assertEqual(paired[0][:3],data[0])
+        self.assertEqual(paired[0][3]["discernible"],1)
+        self.assertTrue(paired[0][3]["channels"][0]["visible"])
 
     def test_baseline_excludes_current_and_other_task(self):
         entry=dict(task="letter",latency_us=180000,latency_mad_us=23000,frame_us=33333,

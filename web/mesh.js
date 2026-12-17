@@ -1,6 +1,6 @@
 'use strict';
 let shape, nodes=null, sourceId=null, shapeMode='paired', angle=.42, tilt=-.27, zoom=1, mark=0, revision=0;
-let bins=3, dwell=240, radius=13;
+let bins=3, dwell=240, radius=13, meshRate=120, meshLegacy=false;
 function geometryPage(){
  const valid=state.history.filter(r=>!r.error);
  const option=(v,label,sel)=>`<option value="${v}" ${sel?'selected':''}>${safe(label)}</option>`;
@@ -8,7 +8,8 @@ function geometryPage(){
  <input type="range" id="${k}" min="${a}" max="${b}" value="${value}"></label>`;
  stage.innerHTML=intro('3D studio','Construct a path, encode its motion and inspect the geometry after decoding.',btn('Research basis','science')+btn('Export OBJ ↓','obj','primary'))+
  `<div class="grid sculpt"><div class="stack"><section><h2>Signal source</h2>
- <select id="origin" aria-label="Signal source">${option('','Construct a movement',!sourceId)}${valid.map(r=>option(r.id,'#'+r.id+' · '+r.task+' · '+when(r.happened),sourceId===r.id)).join('')}</select>
+ <select id="origin" aria-label="Signal source">${option('','Construct a movement',!sourceId)}${option('seed','Seed 1 · simulated',sourceId==='seed')}${valid.map(r=>option(r.id,'#'+r.id+' · '+r.task+' · '+when(r.happened),sourceId===r.id)).join('')}</select>
+ ${sourceId?'<label>Output grid<select id="meshRate">'+[30,60,120,240].map(r=>option(r,r+' Hz',meshRate===r)).join('')+'</select></label><small>Only the path is upsampled. Spectral relief uses the saved coefficients.</small>':''}
  <label>Geometry<select id="shapeMode">
  ${sourceId?'':option('paired','Paired views · X, Y, Z',shapeMode==='paired')}
  ${option('time','Gaze path · time as depth',shapeMode==='time')}
@@ -18,7 +19,7 @@ function geometryPage(){
  ${sourceId?'':range('bins','Spectral bins per axis',1,9,bins,' / 9')+range('dwell','Time at each target',90,600,dwell,' ms')}
  ${shapeMode!=='spectrum'?range('radius','Tube radius',4,30,radius,' units'):''}
  </section></div>
- <div class="stack"><section><div class="row"><h2>Decoded geometry</h2>${tag(sourceId?'Saved recording':'Constructed signal',sourceId?'':'warn')}</div>
+ <div class="stack"><section><div class="row"><h2>Decoded geometry</h2>${tag(sourceId==='seed'?'Seed 1 · simulated':sourceId?'Saved recording':'Constructed signal',sourceId&&sourceId!=='seed'?'':'warn')}</div>
  <div class="meshbox"><canvas id="mesh" width="1150" height="920" aria-label="Interactive 3D mesh. Drag to rotate, scroll to zoom."></canvas>
  <div class="meshinfo" id="meshinfo">Encoding…</div></div>
  <div class="row"><small>Drag to rotate · Scroll to zoom</small>${btn('Reset view','orient','ghost')}</div>
@@ -27,7 +28,8 @@ function geometryPage(){
  <div id="geoerr" class="error"></div></section>
  <section><h2>What can we reconstruct?</h2><p>One calibrated recording gives two screen coordinates over time. A second aligned projection can supply the missing coordinate. Time, speed and spectral magnitude are design choices for visualization.</p><p class="note">The mesh uses arbitrary display units. It does not measure the shape of an object you looked at. Exported files may reveal gaze patterns.</p></section>
  </div></div>`;
- $('origin').onchange=e=>{sourceId=Number(e.target.value)||null;if(sourceId)shapeMode='time';geometryPage()};
+ $('origin').onchange=e=>{meshLegacy=false;sourceId=e.target.value==='seed'?'seed':Number(e.target.value)||null;if(sourceId)shapeMode='time';geometryPage()};
+ if($('meshRate'))$('meshRate').onchange=e=>{meshLegacy=false;meshRate=Number(e.target.value);buildShape()};
  $('shapeMode').onchange=e=>{shapeMode=e.target.value;geometryPage()};
  for(const id of ['bins','dwell','radius'])if($(id)){
   $(id).oninput=e=>{$(id+'val').value=e.target.value+({bins:' / 9',dwell:' ms',radius:' units'})[id]};
@@ -44,13 +46,13 @@ function geometryPage(){
 async function buildShape(){
  const count=++revision;
  try{
-  const g=await api('geometry',{mode:shapeMode,points:sourceId?null:nodes,id:sourceId,keep:bins,dwell,radius});
+  const g=await api('geometry',{mode:shapeMode,points:sourceId?null:nodes,id:sourceId,keep:bins,dwell,radius,rate:meshRate,legacy:meshLegacy});
   if(count!==revision||tab!=='geometry')return;
   shape=g;
   if(!sourceId)nodes=g.controls;
   $('geoerr').textContent='';
   $('meshinfo').textContent=fmt(g.vertices.length)+' vertices   /   '+fmt(g.faces.length)+' triangles';
-  $('meshmetrics').innerHTML='<div class="mini">'+mini('Front retained',pct(g.size,g.capacity))+mini('Front RMSE',fmt(g.front_error)+' px')+(g.rmse3!=null?mini('3D RMSE',fmt(g.rmse3)+' units'):mini('Samples',g.path.length))+'</div>';
+  $('meshmetrics').innerHTML='<div class="mini">'+mini('Front retained',pct(g.size,g.capacity))+mini(sourceId?'Original RMSE':'Front RMSE',fmt(g.front_error)+' px')+(g.rmse3!=null?mini('3D RMSE',fmt(g.rmse3)+' units'):mini(meshLegacy?'Original points':'Path points',g.path.length))+'</div>';
   $('meaning').textContent=({paired:'Known projections. The front supplies X, the side supplies Z, and both share Y. The error compares decoded vertices along the center path with the designed trajectory before meshing.',time:'Z encodes elapsed time. Depth increases from the first sample to the last.',speed:'Z encodes log speed from the decoded positions. Fast jumps rise above slow motion.',spectrum:'The surface spans time and frequency. Height encodes log magnitude across both velocity channels. Phase is used for the separate path reconstruction.'})[shapeMode];
   paintEditors();drawShape()
  }catch(e){if($('geoerr')){$('geoerr').textContent=e.message;shape=null}}

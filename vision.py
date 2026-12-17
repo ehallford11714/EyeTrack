@@ -14,9 +14,11 @@ class Eye:
     cx: float | None = None
     cy: float | None = None
     width: float | None = None
+    face: list | None = None
 
 
 class FaceTracker:
+    capture_face = False
     def __init__(self):
         try:
             import mediapipe as mp
@@ -66,7 +68,12 @@ class FaceTracker:
         face = result.multi_face_landmarks[0].landmark
         if len(face) < 478:
             return Eye("no_iris")
-        return self.features(np.array([(p.x*w, p.y*h) for p in face]), w, h)
+        points=np.array([(p.x*w, p.y*h) for p in face])
+        eye=self.features(points,w,h)
+        if self.capture_face and eye.status=="ok":
+            from facial import measure
+            eye.face=measure(points)
+        return eye
 
 
 class PupilTracker:

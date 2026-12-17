@@ -69,6 +69,78 @@ def decode(code):
     return coords
 
 
+OUTPUT_RATES=(30,60,120,240)
+
+
+def refine(code,steps=48):
+    """Recover native samples by alternating retained-coefficient and trajectory constraints.
+
+    Empty CSR entries are unobserved. Each iteration substitutes the saved
+    complex entries into a consistent overlapping analysis of the last velocity.
+    Only matrix metadata and values are inputs. No reference paths or labels.
+    """
+    base=decode(code)
+    if steps==0:
+        return base
+    if not 0<steps<=128:
+        raise ValueError("Invalid refinement count.")
+    n=len(base)-1
+    target=dense(code).reshape(-1,2,BINS)
+    if len(target)!=(n+WINDOW)//HOP+1:
+        raise ValueError("Window count does not match the encoded duration.")
+    known=np.abs(target)>0
+    pos=HOP*np.arange(len(target))[:,None]+np.arange(WINDOW)
+    w=np.hamming(WINDOW)[None,None,:]
+    weight=np.bincount(pos.ravel(),np.tile(w.ravel()**2,len(target)),minlength=n+2*WINDOW)
+    inside=slice(WINDOW,WINDOW+n)
+    buf=np.zeros((n+2*WINDOW,2))
+    v=np.diff(base,axis=0)*RATE
+    goal=(base[-1]-base[0])*RATE/n
+    for _ in range(steps):
+        buf[inside]=v
+        spec=np.fft.rfft(buf[pos].transpose(0,2,1)*w,axis=-1)
+        spec[known]=target[known]
+        blocks=np.fft.irfft(spec,n=WINDOW,axis=-1)*w
+        buf.fill(0)
+        np.add.at(buf,pos,blocks.transpose(0,2,1))
+        v=buf[inside]/weight[inside,None]
+        v+=goal-v.mean(axis=0)
+        buf.fill(0)
+    return base[0]+np.vstack([np.zeros(2),np.cumsum(v,axis=0)/RATE])
+
+
+def interpolate(coords,hz=120,method="cubic"):
+    """Uniform, per-axis, shape-preserving Hermite interpolation or linear baseline."""
+    if hz not in OUTPUT_RATES or method not in ("linear","cubic"):
+        raise ValueError("Choose 30, 60, 120 or 240 Hz and linear or cubic interpolation.")
+    a=np.asarray(coords,dtype=float)
+    if a.ndim!=2 or len(a)<2 or not np.isfinite(a).all():
+        raise ValueError("Expected a finite series of points.")
+    factor=int(hz)//RATE
+    if factor==1:
+        return a.copy()
+    d=np.diff(a,axis=0)
+    u=(np.arange(factor)/factor)[None,:,None]
+    if method=="linear" or len(a)==2:
+        values=a[:-1,None,:]+u*d[:,None,:]
+    else:
+        slopes=np.zeros_like(a)
+        left,right=d[:-1],d[1:]
+        np.divide(2*left*right,left+right,out=slopes[1:-1],where=left*right>0)
+        for k,x,y in [(0,d[0],d[1]),(-1,d[-1],d[-2])]:
+            one_sided=(3*x-y)/2
+            slopes[k]=np.sign(x)*np.clip(one_sided*np.sign(x),0,3*abs(x))
+        values=(a[:-1,None,:]+(3*u**2-2*u**3)*d[:,None,:]
+                +u*(1-u)**2*slopes[:-1,None,:]-u**2*(1-u)*slopes[1:,None,:])
+    return np.vstack([values.reshape(-1,a.shape[1]),a[-1]])
+
+
+def upsample(code,hz=120,method="cubic",refined=True):
+    """A denser model output. The physical sample rate never changes."""
+    native=refine(code) if refined else decode(code)
+    return interpolate(native,hz,method)
+
+
 def attach(signal,t,xy):
     code,error=encode(t,xy)
     # Fixed-length log spectral envelope for comparisons between recordings.
@@ -82,8 +154,9 @@ def attach(signal,t,xy):
 def visualize(signal):
     """Decode on demand. Preserve independent measurements for the plot."""
     code=signal["matrix"]
-    xy=decode(code)
-    signal["reconstruction"]=[[round(code["t0_ms"]+i*1000/RATE,2),round(x,1),round(y,1)]
+    xy=upsample(code)
+    signal["reconstruction_hz"]=120
+    signal["reconstruction"]=[[round(code["t0_ms"]+i*1000/120,2),round(x,1),round(y,1)]
                                 for i,(x,y) in enumerate(xy)]
     signal["heat"]=np.log1p(abs(dense(code))).T.round(2).tolist()
     return signal
@@ -97,14 +170,19 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description="Decode an EyeTrack sparse matrix into approximate screen coordinates.")
     parser.add_argument("matrix",type=Path)
     parser.add_argument("output",type=Path,help="A new CSV file")
+    parser.add_argument("--rate",type=int,choices=OUTPUT_RATES,default=30)
+    parser.add_argument("--refine",action="store_true",help="Refine the original 30 Hz grid too.")
+    parser.add_argument("--method",choices=("cubic","linear","legacy"),default="cubic",
+                        help="Legacy uses the original one-pass inverse with linear interpolation.")
     args=parser.parse_args()
     if args.matrix.stat().st_size>1000000:
         parser.error("Unexpected matrix size")
     code=json.loads(args.matrix.read_text("utf8"))
-    coords=decode(code)
+    refined=(args.refine or args.rate!=RATE) and args.method!="legacy"
+    coords=upsample(code,args.rate,"linear" if args.method=="legacy" else args.method,refined)
     start=float(code["t0_ms"])
     with args.output.open("x",encoding="utf8",newline="") as f:
         writer=csv.writer(f)
         writer.writerow(["ms","x","y"])
         for i,(x,y) in enumerate(coords):
-            writer.writerow([round(start+i*1000/RATE,3),round(x,2),round(y,2)])
+            writer.writerow([round(start+i*1000/args.rate,3),round(x,2),round(y,2)])

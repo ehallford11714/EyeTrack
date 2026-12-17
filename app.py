@@ -1,5 +1,6 @@
-"""EyeTrack application. A private, loopback-only UI and SQLite service."""
+"""Loopback EyeTrack UI, local journal, file archive and PostgreSQL."""
 import argparse
+import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -16,14 +17,16 @@ import scanpath
 import codec
 import sequence
 import geometry
+from storage import Archive
 from memory import Memory,encode
 
 ROOT=Path(__file__).resolve().parent
 
 
 class Service:
-    def __init__(self,folder):
+    def __init__(self,folder,postgres=False):
         self.store=Memory(folder/"eyetrack.sqlite3")
+        self.archive=Archive(self.store,postgres)
         self.job={"active":False}
         self.lock=threading.RLock()
         self.last_seen=time.monotonic()
@@ -32,12 +35,16 @@ class Service:
         if action=="status":
             return self.job
         if action=="state":
-            return self.store.state()
+            return dict(self.store.state(),storage=self.archive.status)
+        if action=="seed":
+            return self.archive.demo
         if action=="trial":
             return self.store.detail(p["id"])
         if action=="geometry":
             record=None
-            if p.get("id") is not None:
+            if p.get("id")=="seed":
+                record=dict(matrix=self.archive.demo["matrix"],rmse_px=self.archive.demo["methods"]["legacy"]["native_rmse"])
+            elif p.get("id") is not None:
                 record=self.store.detail(p["id"])["signal"]
                 if not record:
                     raise ValueError("No valid signal for that trial.")
@@ -57,15 +64,20 @@ class Service:
             if action=="passage":
                 return {"id":self.store.add_passage(p["text"])}
             if action=="infer":
-                return {"id":self.store.infer_csv(p["task"],p["csv"])}
+                uid=self.store.infer_csv(p["task"],p["csv"])
+                self.archive.sync()
+                return {"id":uid}
             if action=="forget":
                 self.store.forget(p["id"])
+                self.archive.sync()
                 return {}
+            if action=="sync":
+                return self.archive.sync()
             if action=="clear_note":
                 self.store.clear_note(p["batch"])
                 return {}
             if action=="start":
-                config={k:p.get(k) for k in ("task","mode","selected","device","probe","rating","energy")}
+                config={k:p.get(k) for k in ("task","mode","selected","device","probe","rating","energy","facial")}
                 self.store.schedule(config["task"],config["mode"],config["selected"])
                 if type(config["device"]) is not int or config["device"] not in range(6):
                     raise ValueError("Choose a camera from 0 to 5.")
@@ -98,6 +110,8 @@ class Service:
         except Exception as exc:
             outcome={"phase":"error","error":str(exc)}
         finally:
+            if outcome["phase"]=="done":
+                self.archive.sync()
             self.job={"active":False,**outcome}
             self.last_seen=time.monotonic()
 
@@ -124,6 +138,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         paths={"/":("index.html","text/html"),"/ui.js":("ui.js","text/javascript"),
+               "/signal.js":("signal.js","text/javascript"),
                "/mesh.js":("mesh.js","text/javascript"),
                "/style.css":("style.css","text/css")}
         path=urlsplit(self.path).path
@@ -155,11 +170,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(encode({"error":"Local service error. Check folder access and retry."}),status=500)
 
 
-def server(folder,port=0):
+def server(folder,port=0,postgres=False):
     http=ThreadingHTTPServer(("127.0.0.1",port),Handler)
     http.hostport="127.0.0.1:"+str(http.server_port)
     http.token=secrets.token_hex(32)
-    http.service=Service(folder)
+    http.service=Service(folder,postgres)
     return http
 
 
@@ -174,24 +189,73 @@ def open_window(url):
     webbrowser.open(url)
 
 
+def reserve_dashboard(folder,fragment):
+    """A Windows file lock prevents two launchers managing the same cluster."""
+    import msvcrt
+    folder.mkdir(parents=True,exist_ok=True)
+    handle=(folder/"studio.lock").open("a+b")
+    portfile=folder/"studio.port"
+    for _ in range(200):
+        try:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
+            portfile.write_text("",encoding="ascii")
+            return handle
+        except OSError:
+            pass
+        try:
+            port=int(portfile.read_text(encoding="ascii"))
+            if 1024<=port<=65535:
+                client=http.client.HTTPConnection("127.0.0.1",port,timeout=1)
+                try:
+                    client.request("GET","/")
+                    doc=client.getresponse().read(6400)
+                finally:
+                    client.close()
+                if b"EyeTrack" in doc and b"/signal.js" in doc:
+                    handle.close()
+                    open_window(f"http://127.0.0.1:{port}/"+fragment)
+                    return None
+        except (ValueError,OSError,http.client.HTTPException):
+            pass
+        time.sleep(.25)
+    handle.close()
+    raise RuntimeError("The existing dashboard did not respond.")
+
+
 def main():
     parser=argparse.ArgumentParser(description="EyeTrack local dashboard")
     parser.add_argument("--port",type=int,default=0)
     parser.add_argument("--no-open",action="store_true")
+    parser.add_argument("--postgres",action="store_true",help="Use the private localhost EyeTrack database.")
+    parser.add_argument("--seed",action="store_true",help="Open the reproducible decoder demo.")
     parser.add_argument("--data",type=Path,default=ROOT/"local_data")
     args=parser.parse_args()
-    with server(args.data,args.port) as http:
+    fragment="#seed" if args.seed else ""
+    lock=None
+    if os.name=="nt" and args.postgres and not args.no_open:
+        lock=reserve_dashboard(args.data,fragment)
+        if lock is None:
+            return
+    with server(args.data,args.port,args.postgres) as http:
         url="http://"+http.hostport+"/"
+        if lock:
+            (args.data/"studio.port").write_text(str(http.server_port),encoding="ascii")
         if sys.stdout:
             print(url,flush=True)
         if not args.no_open:
-            open_window(url)
+            open_window(url+fragment)
         http.timeout=2
         try:
             while args.no_open or http.service.job.get("active") or time.monotonic()-http.service.last_seen<180:
                 http.handle_request()
         except KeyboardInterrupt:
             pass
+        finally:
+            http.service.archive.close()
+            if lock:
+                (args.data/"studio.port").write_text("",encoding="ascii")
+                lock.close()
 
 
 if __name__=="__main__":

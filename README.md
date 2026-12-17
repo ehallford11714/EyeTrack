@@ -4,6 +4,8 @@
 
 Double-click **Start-EyeTrack.cmd** on Windows. The dashboard uses a local Python service and a dedicated browser window. It opens without starting your camera. The launcher uses 64-bit Python 3.12 with Tk. The first setup needs internet access for the packages. All inference runs locally.
 
+The launcher opens **Seed 1** first. Switch among five reconstructions, play the trace, inspect X or Y, open the 3D view, or export the matrix and coordinates. The 630 withheld synthetic points test reconstruction only. The demo adds no samples to your library.
+
 1. In **Passages**, select at least two passages or add your own short texts. Choose **Train selected**. Keep the reader, screen layout, device and lighting consistent. Press Space at the preview. Look at the dots and read each passage naturally. Each appears twice.
 2. After two usable examples per passage, choose **Blind test**. The display selects one learned passage. The classifier scores only the gaze recording against the library. Inspect candidate paragraphs, alternate landing sequences and masked positions. Dots mark unsupported locations. The nearest match can be wrong, especially for similar layouts.
 3. In **Alphabet**, collect at least two usable outward and return movements per letter. Each round prioritizes letters with the fewest examples. Then test all 26 letters in random order. A repeatable letter-specific eye signature is a hypothesis. The natural reading task uses a separate model.
@@ -11,13 +13,23 @@ Double-click **Start-EyeTrack.cmd** on Windows. The dashboard uses a local Pytho
 5. **History** reopens saved trials and lets you forget individual recordings. Removing a training example affects future predictions. Prior predictions stay as recorded. Use **Remove note** to forget a session's check-in and key responses.
 6. In **3D studio**, drag the control points in the front and side views, or select a saved trial. Rotate the mesh by dragging it. Use the mouse wheel to zoom. Change the number of retained spectral bins on constructed signals to see the effect on accuracy. **Export OBJ** saves the rendered geometry. A recording with only X and Y supports time, speed and spectrum views. Paired projection mode requires additional information supplied by the editor.
 
+7. To compare gaze with gaze plus facial movement, leave **Include facial movement alongside gaze** checked during training and the blind test. Clear it for gaze alone. The app records relative head tilt and visible facial changes when it has enough usable frames. Keep a natural posture. For each candidate, collect two usable face summaries. **History** opens individual results. **Storage** compares both methods on the same eligible blind tests.
+
 ### Storage, replay and privacy
+
+The Windows launcher runs `app.py --postgres --seed`. For the PostgreSQL copy, install the [Windows PostgreSQL binaries](https://www.postgresql.org/download/windows/) with `initdb` and `pg_ctl`. PostgreSQL 18 was tested. To select an installation explicitly, set `EYETRACK_PG_BIN` to its bin folder. EyeTrack manages a separate cluster under `local_data/postgres` on 127.0.0.1, using port 55439 or another free port on first setup. It leaves existing Windows database services alone. Windows protects the private database key for the current user. The key does not encrypt the trial files or database contents.
+
+The local SQLite journal is authoritative. After capture, import, deletion and startup, the app exports trials into `local_data/traces` and mirrors them to database `eyetrack` under `studio.trials` and `studio.saccades`. Ratings and keyboard responses stay in SQLite. The simulation has a separate `seed-1.json` and `studio.demonstrations` table. If sync fails, check **Storage** and choose **Sync now** after resolving the issue. The mirror may be stale until sync succeeds. A forgotten trial disappears from the live database and unchanged exported files on successful sync. This does not erase copies you exported separately, backups or database logs.
+
+Treat all files as sensitive. Back up the journal with EyeTrack closed. Keep the journal with its own data directory. Starting with an empty journal will synchronize an empty trial library to the associated mirrors. To run just the journal and file archive, omit `--postgres`. Set `$env:EYETRACK_TEST_POSTGRES='1'` before running the tests to exercise a disposable local cluster with synthetic trials.
 
 The app stores data in `local_data/eyetrack.sqlite3` on this computer. The file is outside Git and is not encrypted by the app. Use a separate data directory for each reader. For example, run `.\.venv\Scripts\python.exe app.py --data local_data/reader2` in PowerShell. No face images are saved in the new app. The server listens only on the loopback interface. Close the app window to let it time out. The original CLI sessions under `runs/` are kept separate.
 
 Use **Import gaze CSV** for fresh predictions on time-stamped, calibrated gaze. Earlier `samples.csv` files with a single reading interval are accepted. An import cannot establish ground truth. Do not use a transformed copy of a training recording as test data. The duplicate check catches identical signatures only.
 
 Use **Save matrix** to export a sparse velocity representation. Run `.\.venv\Scripts\python.exe codec.py eyetrack-synthetic.matrix.json decoded.csv` with the actual filename to reconstruct approximate coordinates. Keep matrix files private. The app can reconstruct eye movements from them.
+
+To reproduce the demo errors, run `.\.venv\Scripts\python.exe seed.py`. For the 120 Hz estimate from the demo's matrix, run `.\.venv\Scripts\python.exe codec.py seed-1.matrix.json seed-120.csv --rate 120`. Use `--rate 30 --refine` for the refined native grid. Keep reconstructed files separate from measurements.
 
 See [Methods and studies](METHODS.md) for the time and angle conventions, research anchors, baseline rules and limitations. Run `.\.venv\Scripts\python.exe -m unittest -v` in the project folder for the camera-free tests.
 

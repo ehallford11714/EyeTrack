@@ -21,6 +21,30 @@ The encoder linearly resamples valid coordinates onto a 30 Hz grid, takes first 
 
 The compressed sparse row matrix has one row per window and 18 columns. The first nine store horizontal frequency bins and the remaining nine store vertical bins. Each axis retains DC and its two strongest other bins. Entries are complex real/imaginary pairs. The app stores the first and last coordinates and timing metadata with the matrix. The decoder restores omitted coefficients as zero, applies the inverse transform, combines overlapping windows, integrates velocity and corrects endpoint drift. Reconstruction RMSE compares the reconstructed trace with the resampled trace. It measures compression loss, not gaze accuracy or reading accuracy. Spectral similarity uses a fixed-length normalized log-magnitude envelope.
 
+### One-seed reconstruction check
+
+Seed 1 generates one three-second path across two known lines at 240 Hz. The encoder receives 91 positions at 30 Hz. The evaluator reserves the other 630 positions. A unit test changes hidden positions while keeping the matrix fixed and checks that every decoded path stays identical. No model is trained on the simulation.
+
+The refined inverse alternates between the stored complex coefficients and a consistent overlapping velocity signal for 48 iterations. It enforces zero padding and known endpoints. Shape-preserving piecewise cubic interpolation then estimates intermediate coordinates on each axis. At scoring time all paths use straight lines between output points. Errors are radial root mean squared distances in virtual pixels at identical withheld times.
+
+| Output | Points | Withheld error |
+|---|---:|---:|
+| Original inverse, 30 Hz | 91 | 48.58 px |
+| Refined inverse, 30 Hz | 91 | 29.79 px |
+| Refined and cubic, 60 Hz | 181 | 28.04 px |
+| Refined and cubic, 120 Hz | 361 | 27.76 px |
+| Refined and cubic, 240 Hz | 721 | 27.71 px |
+
+Most of this example's improvement comes from refinement. Interpolation changes the drawn path. It adds no independent timing evidence. The example aligns letters on the refined native grid. The real trial classifier and timing features use the original measurements. These results describe one constructed path and cannot establish human reading accuracy.
+
+### Facial movement during trials
+
+The optional branch uses [facial landmark estimation](https://arxiv.org/abs/1907.06724) and [refined eye and lip regions](https://arxiv.org/abs/2006.10962). EyeTrack computes roll in the image plane plus nose shifts, eyebrow heights, eyelid openings, mouth width, lip separation and corner lift. Distances use an eye-aligned coordinate system and the outer eye-corner span as scale. Nose shifts are approximate image displacements. Perspective, glasses, head motion and tracking errors can affect the estimates. No electrical muscle activity is measured. [Barrett et al., 2019](https://pubmed.ncbi.nlm.nih.gov/31313636/) describe variability in the interpretation of facial movements. Keep mood a self-report.
+
+Calibration needs 24 usable settled frames. A trial needs 18 usable frames and 70% coverage. Each channel uses the larger of a minimum threshold and 2.5 times the calibration median absolute deviation scaled by 1.4826. A visible change requires an absolute median shift or half the 90th–10th percentile range above that threshold, with at least 15% of frames beyond 70% of the threshold. The saved summary contains offsets, ranges, thresholds and a masked feature vector. Frame images and landmark coordinates are discarded.
+
+The primary score always uses gaze. For an accepted gaze call with discernible facial movement and at least two face summaries per candidate, the exploratory comparison weights normalized gaze distance at 85% and facial distance at 15%. The facial distance compares the masked vector with each candidate's median training vector. A close combined score can abstain. These defaults have no clinical or experimental validation. The Storage table compares only eligible paired tests, which can select easier trials. To assess added value, report eligibility and abstention rates, balance layouts, hold out whole sessions and compare both methods on the same preregistered trials.
+
 ### Ranking and possible letter sequences
 
 Passage trials last six seconds. The program records a 36-point median-smoothed path and groups stable samples spanning at least 90 ms inside a fixed 135 × 130 pixel range. The screen-space thresholds are independent of the target text. Long gaps break the sequence. Jump descriptors summarize angle, amplitude and speed. Speed divides the distance between successive stable positions by the interval between them. It is not peak velocity.

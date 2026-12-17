@@ -28,3 +28,8 @@ local_data/
 *.matrix.json
 *.obj
 *.log
+private.key
+postgres/
+traces/
+studio.port
+studio.lock

@@ -5,12 +5,12 @@ if exist ".venv\Scripts\python.exe" goto check
 py -3.12 -m venv .venv
 if errorlevel 1 goto fail
 :check
-".venv\Scripts\python.exe" -c "import mediapipe as mp, tkinter, cv2; assert mp.__version__ == '0.10.21'" >nul 2>&1
+".venv\Scripts\python.exe" -c "import mediapipe as mp, tkinter, cv2, psycopg; assert mp.__version__ == '0.10.21'" >nul 2>&1
 if not errorlevel 1 goto launch
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
 :launch
-start "" ".venv\Scripts\pythonw.exe" app.py
+start "" ".venv\Scripts\pythonw.exe" app.py --postgres --seed
 exit /b 0
 :fail
 echo Unable to start EyeTrack. Please check Python 3.12 and the installation messages.

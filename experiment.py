@@ -6,6 +6,7 @@ import secrets
 import sys
 import time
 import numpy as np
+import facial
 from alphabet import LETTERS, RETURN, END
 from protocol import make_plan, layout
 from live import View, BG, ACCENT, FG, capture
@@ -112,6 +113,7 @@ def project(plan,rows,order):
     if len(checks)<6 or np.median(checks)>180 or len(drift)<2 or np.median(drift)>210:
         raise ValueError("Calibration or final drift error too large. Center your face and repeat.")
     results=[]
+    reference=facial.baseline(rows) if plan.get("facial") else None
     for i,s in enumerate(plan["segments"]):
         if s["phase"] not in ("glyph","passage"):
             continue
@@ -127,9 +129,12 @@ def project(plan,rows,order):
             continue
         # Exclude identity, stimulus layout, labels, trial number and camera metadata.
         # The fixed schedule provides the cue-relative time origin.
-        pts=[[round(r["ms"]-ts,3),r["x"],r["y"]] for r in rows
-             if (-400 if glyph else 0)<=r["ms"]-ts<(END if glyph else 6000)]
-        results.append((label,pts,None))
+        window=[r for r in rows if (-400 if glyph else 0)<=r["ms"]-ts<(END if glyph else 6000)]
+        pts=[[round(r["ms"]-ts,3),r["x"],r["y"]] for r in window]
+        item=(label,pts,None)
+        if plan.get("facial"):
+            item+=(facial.summarize(window,reference),)
+        results.append(item)
     return results
 
 
@@ -142,10 +147,12 @@ def run(config):
     task,mode=config["task"],config["mode"]
     order=db.schedule(task,mode,config.get("selected"))
     plan=build(task,order,config.get("probe",False))
+    plan["facial"]=bool(config.get("facial"))
     emit(phase="preview",percent=0)
     def update(phase,ms,total,rows):
         emit(phase=phase,percent=int(100*ms/total),tracking=round(fraction(rows[-60:])*100))
     with closing(tracker("face")) as detector:
+        detector.capture_face=plan["facial"]
         rows=capture(config["device"],detector,plan,view_factory=StudyView,progress=update)
     emit(phase="analyzing",percent=99)
     data=project(plan,rows,order)

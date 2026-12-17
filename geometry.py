@@ -89,10 +89,12 @@ def build(p,record=None):
         if mode=="paired":
             raise ValueError("A second matched projection is required for paired views.")
         front=record["matrix"]
-        xy=codec.decode(front)
+        hz=int(p.get("rate",120))
+        xy=codec.upsample(front,hz,refined=not p.get("legacy",False))
         err=record["rmse_px"]
         controls=None
     else:
+        hz=codec.RATE
         controls=p.get("points") if p.get("points") is not None else preset()
         t,samples=trajectory(controls,dwell)
         front,err=codec.encode(t,samples[:,:2],keep)
@@ -111,10 +113,10 @@ def build(p,record=None):
         err3=np.column_stack([xy,z+600])-samples[:n]
         rmse3=round(float(np.sqrt(np.mean(np.sum(err3**2,axis=1)))),4)
     elif mode=="speed":
-        speed=np.linalg.norm(np.gradient(xy,axis=0),axis=1)*codec.RATE
+        speed=np.linalg.norm(np.gradient(xy,axis=0),axis=1)*hz
         z=380*np.log1p(speed/250)/max(.01,np.log1p(speed.max()/250))
     xyz=np.column_stack([xy[:,0]-600,360-xy[:,1],z])
     verts,faces=relief(front) if mode=="spectrum" else tube(xyz,radius=float(np.clip(int(p.get("radius",13)),4,30)))
-    return dict(mode=mode,vertices=verts.round(5).tolist(),faces=faces,path=xyz.round(3).tolist(),
+    return dict(mode=mode,hz=hz,vertices=verts.round(5).tolist(),faces=faces,path=xyz.round(3).tolist(),
                 controls=controls,rmse3=rmse3,front_error=err,front=front,side=side,
                 size=len(front["indices"]),capacity=math.prod(front["shape"]))
